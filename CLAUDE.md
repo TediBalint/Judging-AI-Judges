@@ -10,7 +10,8 @@ code and comments are in English. See `README.md` for the layout and how to run 
 - Runs on the home Linux machine (WSL2, GPU). Code lives on GitHub; **data stays local only**.
 - Python env: conda env `research` (`/home/research/miniconda3/envs/research/bin/python`), defined by the
   lock files in `~/research-env/` (`rebuild.sh`, `verify_gpu.py` to check CUDA). `environment.yml` in the repo
-  lists the project's dependencies loosely.
+  lists the project's dependencies loosely. vLLM lives in a separate conda env `vllm` (it pins its own torch);
+  configs with `backend: vllm` must be run with `/home/research/miniconda3/envs/vllm/bin/python`.
 - Local LLMs are served via **Ollama** (e.g. `qwen3.8:27b`, `pplx-decider:27b`); judge models via HuggingFace
   `transformers` (Atla Selene, `Qwen/Qwen2.5-Math-PRM-7B`, …).
 

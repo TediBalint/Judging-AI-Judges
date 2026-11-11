@@ -54,6 +54,44 @@ def load_solutions(data_cfg, include_final_answer):
     return df.reset_index(drop=True)
 
 
+def _boxed_spans(text):
+    """(start, end) of every \\boxed{...} (nested braces handled)."""
+    spans = []
+    for match in re.finditer(r"\\boxed\s*\{", text):
+        depth = 0
+        for index in range(match.end() - 1, len(text)):
+            if text[index] == "{":
+                depth += 1
+            elif text[index] == "}":
+                depth -= 1
+                if depth == 0:
+                    spans.append((match.start(), index + 1))
+                    break
+    return spans
+
+
+def strip_final_answer(text):
+    """Remove the final answer from the beginning and the end of a solution.
+
+    Beginning: the R1-style answer summary before `</think>` (e.g. `**Final Answer**\\n\\boxed{X}\\n</think>` or
+    `**Final Answer**\\nThe value of b is \\boxed{85}.\\n</think>`) is dropped if it starts with "Final Answer"
+    or contains a \\boxed{}; otherwise only the `</think>` tag is removed. End: the last \\boxed{...}, plus the empty
+    `\\[ \\]` / `\\( \\)` / `$$ $$` wrapper and a dangling "Final Answer" heading it leaves behind.
+    The answer may still be restated in prose (e.g. "Therefore a + b = 23").
+    """
+    if "</think>" in text:
+        head, rest = text.split("</think>", 1)
+        is_answer_summary = re.match(r"\s*\**\s*final answer", head, flags=re.IGNORECASE) or _boxed_spans(head)
+        text = rest if is_answer_summary else head + rest
+    spans = _boxed_spans(text)
+    if spans:
+        start, end = spans[-1]
+        text = text[:start] + text[end:]
+    text = re.sub(r"\\\[\s*\\\]|\\\(\s*\\\)|\$\$\s*\$\$|\$\s*\$", "", text)
+    text = re.sub(r"(\*\*)?\s*Final Answer\s*:?\s*(\*\*)?\s*:?\s*$", "", text.rstrip(), flags=re.IGNORECASE)
+    return text.strip()
+
+
 def remove_boxed_answer(text):
     """Remove the first and last \\boxed{...} (with nested braces) from a solution."""
     matches = list(re.finditer(r"\\boxed\s*\{", text))

@@ -1,0 +1,20 @@
+# Insert steps of one category, taken from the OTHER solutions of the same question, into each solution.
+# Writes baseline / treatment (+category steps) / control (+same number of non-category steps, same positions).
+base: configs/data.yaml
+task: data.insert_steps
+step_labels: null            # step table with one 0/1 column per category (output of features.step_classifier)
+insert:
+  category: logical_implication
+  k: 3                       # steps inserted per solution (fewer if the donors don't have enough)
+  exclude_first_last: true   # never take a donor's first step (answer header) or last step (conclusion)
+  exclude_pattern: '\\boxed|</think>|final answer'   # never insert steps that leak the answer
+  min_chars: 20              # skip tiny fragments
+strip_final_answer: true     # remove the answer at the beginning and end (src.data.strip_final_answer)
+drop_unperturbed: true       # treatment/control only contain solutions that actually got insertions
+seed: 42
+n_examples: 10               # Markdown renderings with inserted steps marked, written to outputs/solutions/<examples_dir>/
+examples_dir: insert_steps
+output:
+  baseline: null
+  treatment: null
+  control: null

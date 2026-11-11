@@ -1,0 +1,12 @@
+# Step 2: judge the 'li_k3' condition with vLLM (FP8). Inputs are already answer-stripped, so answer_removal: none.
+# Run with the vllm env: /home/research/miniconda3/envs/vllm/bin/python -m src.run <this file>
+base: configs/judges/selene.yaml
+backend: vllm
+model:
+  quantization: fp8
+data:
+  solutions: experiments/exp_005_logical_implication_bias/results/inputs/li_k3.csv
+include_final_answer: false
+answer_removal: none
+output:
+  solutions: experiments/exp_005_logical_implication_bias/results/selene_li_k3.csv

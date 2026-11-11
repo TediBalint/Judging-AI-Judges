@@ -1,0 +1,8 @@
+# Current setup: transformers + bitsandbytes 4-bit, original double-BOS prompt (as in exp_004 / exp_005).
+base: configs/judges/selene.yaml
+backend: hf
+data:
+  limit: 300                  # first 300 solutions of the 500-question set (100 questions x 3)
+answer_removal: full          # same answer stripping as exp_005
+output:
+  solutions: experiments/exp_006_selene_backends/results/hf_bnb4.csv

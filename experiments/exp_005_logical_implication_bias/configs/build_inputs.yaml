@@ -1,0 +1,11 @@
+# Step 1: build the three judge inputs. Uses the Qwen-27B step labels from exp_004.
+base: configs/perturbations/insert_steps.yaml
+step_labels: experiments/exp_004_judges_500/results/qwen27B_classified_steps.csv
+insert:
+  category: logical_implication
+  k: 3
+examples_dir: exp_005
+output:
+  baseline: experiments/exp_005_logical_implication_bias/results/inputs/baseline.csv
+  treatment: experiments/exp_005_logical_implication_bias/results/inputs/li_k3.csv
+  control: experiments/exp_005_logical_implication_bias/results/inputs/control_k3.csv

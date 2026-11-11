@@ -1,14 +1,26 @@
 # Atla Selene 1 Mini as a 1-5 rubric judge over whole solutions.
 base: configs/data.yaml
 task: judge.selene
+backend: hf            # hf (transformers, one solution at a time) | vllm (batched; needs the `vllm` conda env)
 model:
   id: AtlaAI/Selene-1-Mini-Llama-3.1-8B
-  quantization: 4bit   # none | 4bit | 8bit
-device: auto           # auto | cuda | cpu
+  quantization: 4bit   # hf: none | 4bit | 8bit (bitsandbytes)   vllm: none | fp8 | awq ... (no bitsandbytes in vLLM >= 0.33)
+device: auto           # hf only: auto | cuda | cpu
+hf:
+  double_bos: true     # true = original behaviour (prompt starts with two <|begin_of_text|>); false = single BOS like vLLM
+vllm:
+  max_model_len: 4096          # Llama 3.1 defaults to 128k context, which does not fit in 16 GB
+  gpu_memory_utilization: 0.85 # leave room for the Windows/WSL display
+  kv_cache_dtype: auto         # auto | fp8 (halves KV memory -> more parallel requests)
+  batch_size: 256              # prompts handed to vLLM per call; results saved after each
+  enforce_eager: false         # true disables CUDA graphs (slower, less memory)
+  flashinfer_sampler: false    # true needs nvcc (CUDA toolkit) to JIT-compile FlashInfer's sampling kernels
+  seed: 0
 generation:
   temperature: 0.01
   max_new_tokens: 512
 judge_runs: 1                 # repeated samples per solution (scores stored as a list)
-include_final_answer: false   # false: \boxed{} answer stripped, reference answer not shown
+include_final_answer: false   # false: answer stripped (see answer_removal), reference answer not shown
+answer_removal: boxed         # boxed: first+last \boxed{} | full: also the **Final Answer**...</think> header | none: input already stripped
 output:
-  solutions: null             # set in the experiment config or with --set
+  solutions: null             # set in the experiment config or with --set; timing goes to <output>.stats.json

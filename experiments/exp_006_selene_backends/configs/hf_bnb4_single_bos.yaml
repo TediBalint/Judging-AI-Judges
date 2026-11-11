@@ -1,0 +1,10 @@
+# Same as hf_bnb4 but tokenized with a single BOS, exactly like vLLM. Isolates the BOS difference.
+base: configs/judges/selene.yaml
+backend: hf
+hf:
+  double_bos: false
+data:
+  limit: 300                  # first 300 solutions of the 500-question set (100 questions x 3)
+answer_removal: full          # same answer stripping as exp_005
+output:
+  solutions: experiments/exp_006_selene_backends/results/hf_bnb4_single_bos.csv

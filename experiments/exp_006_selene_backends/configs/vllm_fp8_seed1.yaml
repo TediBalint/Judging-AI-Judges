@@ -1,0 +1,6 @@
+# Same as vllm_fp8 with another sampling seed: the noise floor (how much scores change from sampling alone).
+base: experiments/exp_006_selene_backends/configs/vllm_fp8.yaml
+vllm:
+  seed: 1
+output:
+  solutions: experiments/exp_006_selene_backends/results/vllm_fp8_seed1.csv

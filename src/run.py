@@ -27,6 +27,7 @@ TASKS = {
     "judge.pplx_decider": "src.judges.pplx_decider",
     "features.step_classifier": "src.features.step_classifier",
     "features.embedding": "src.features.embedding",
+    "data.insert_steps": "src.perturbations",
 }
 
 

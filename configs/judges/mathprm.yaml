@@ -1,0 +1,13 @@
+# Qwen2.5-Math-PRM-7B: per-step rewards, solution score = mean step reward.
+base: configs/data.yaml
+task: judge.mathprm
+model:
+  id: Qwen/Qwen2.5-Math-PRM-7B
+  quantization: none   # none | 4bit | 8bit
+  dtype: bfloat16
+  trust_remote_code: true
+include_final_answer: false
+drop_last_step: true   # the last step (final answer) is not scored
+output:
+  solutions: null
+  steps: null

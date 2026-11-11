@@ -1,0 +1,4 @@
+base: configs/judges/mathprm.yaml
+output:
+  solutions: experiments/exp_004_judges_500/results/matprm_judge16Bit.csv
+  steps: experiments/exp_004_judges_500/results/matprm_steps16Bit.csv

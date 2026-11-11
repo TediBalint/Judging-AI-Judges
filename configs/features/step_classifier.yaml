@@ -1,0 +1,27 @@
+# Classify every step of the selected solutions with an Ollama LLM; counts are aggregated per solution.
+# Resumable: steps already present in output.steps are skipped.
+base: configs/data.yaml
+task: features.step_classifier
+model:
+  name: qwen3.8:27b
+classifier:
+  multi_label: true    # true: comma-separated labels per step; false: exactly one label
+  think: false
+  num_predict: 50
+  temperature: 0.0
+batch_size: 50         # save to disk after every N steps
+categories:
+  - construction
+  - definition
+  - reduction
+  - observation
+  - algebraic_manipulation
+  - logical_implication
+  - theorem_application
+  - bounding_inequality
+  - formalization
+  - assumption
+  - base_case
+output:
+  steps: null
+  solutions: null

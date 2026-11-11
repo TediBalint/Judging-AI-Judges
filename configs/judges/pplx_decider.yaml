@@ -1,0 +1,9 @@
+# pplx-decider served by Ollama: 1-5 score + pass/fail verdict with confidence.
+base: configs/data.yaml
+task: judge.pplx_decider
+model:
+  name: pplx-decider:27b   # Ollama model tag
+judge_runs: 1
+include_final_answer: false
+output:
+  solutions: null

@@ -1,0 +1,37 @@
+# Experiments
+
+One folder per experiment, numbered in the order they were run:
+
+```
+exp_NNN_short_name/
+├── README.md        # question, setup, how to re-run, findings
+├── configs/         # one YAML per run; each inherits a base from configs/ via `base:`
+├── results/         # run outputs (git-ignored, local only); each CSV has a `<name>.config.yaml` next to it
+└── analysis.ipynb   # notebook(s) analysing the results
+```
+
+| ID | Topic | Results |
+|----|-------|---------|
+| [exp_001](exp_001_judges_300/) | First judge runs (Selene, MathPRM, pplx-decider) on ~300 questions | `results/Selene8B*.csv`, `matprm_*.csv`, `pplx_decider27B.csv` |
+| [exp_002](exp_002_step_classification/) | LLM step classification (Qwen 4B vs 27B) | `results/qwen*` |
+| [exp_003](exp_003_solution_similarity/) | Embedding similarity of solutions → selecting the 500 question set | `results/scores_*`, `least_similar_*` |
+| [exp_004](exp_004_judges_500/) | All judges + step features on the 500 selected questions | `results/*.csv` |
+
+## Adding a new experiment
+
+1. `mkdir -p experiments/exp_005_my_idea/configs`
+2. Write a small config that inherits a base and sets outputs:
+   ```yaml
+   # experiments/exp_005_my_idea/configs/selene_with_answer.yaml
+   base: configs/judges/selene.yaml
+   include_final_answer: true
+   judge_runs: 3
+   output:
+     solutions: experiments/exp_005_my_idea/results/selene_with_answer.csv
+   ```
+3. Check it, then run it from the project root:
+   ```bash
+   python -m src.run experiments/exp_005_my_idea/configs/selene_with_answer.yaml --dry-run
+   python -m src.run experiments/exp_005_my_idea/configs/selene_with_answer.yaml
+   ```
+4. Write down the question and findings in the experiment's `README.md`.

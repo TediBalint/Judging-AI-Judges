@@ -2,37 +2,41 @@
 
 Research project: how well do LLM judges / process reward models (PRMs) evaluate
 step-by-step math solutions, and which features of a solution drive their scores.
-Notes (`Progress.md`, `Todo.md`, `Tanulsagok.md`) are written in **Hungarian**;
-code and comments are in English.
+Notes in `docs/` (`progress.md`, `todo.md`, `tanulsagok.md`, `features.md`) are written in **Hungarian**;
+code and comments are in English. See `README.md` for the layout and how to run things.
 
 ## Setup
 
 - Runs on the home Linux machine (WSL2, GPU). Code lives on GitHub; **data stays local only**.
-- Python env: conda/pip env defined in `~/research-env/` (`requirements.lock.txt`,
-  `environment.lock.yml`, `verify_gpu.py` to check CUDA).
-- Local LLMs are served via **Ollama** (e.g. `qwen3.8:27b`); judge models via HuggingFace
+- Python env: conda env `research` (`/home/research/miniconda3/envs/research/bin/python`), defined by the
+  lock files in `~/research-env/` (`rebuild.sh`, `verify_gpu.py` to check CUDA). `environment.yml` in the repo
+  lists the project's dependencies loosely.
+- Local LLMs are served via **Ollama** (e.g. `qwen3.8:27b`, `pplx-decider:27b`); judge models via HuggingFace
   `transformers` (Atla Selene, `Qwen/Qwen2.5-Math-PRM-7B`, …).
 
 ## Layout
 
-- `data/` — **git-ignored**, never commit. Main inputs in `data/final/`
-  (`questions.csv`, `solutions.csv`, `steps.csv`, `questions_to_judge.csv`).
-  Judge outputs in `data/judge/`, `data/data500/`; LLM step classifications in `data/llm_gendata/`;
-  embedding similarity scores in `data/similarity_scores/`.
-- `Judges/` — judge runners, one folder per judge (`atlarun/`, `mathprmrun/`, `pplxdeciderrun/`).
-  Shared helpers in `Judges/utils.py` (data loading/merging, `remove_boxed_answer`, response parsing).
-  Scripts add the project root to `sys.path` and import `Judges.utils`.
-- `Features/` — feature extraction: LLM step classifier (`llm_question_run.py`, `utils.py`, uses Ollama),
-  solution splitting (`split.ipynb`), embeddings (`embedding.py`, argparse CLI, SentenceTransformers).
-- `Analysis/` — Jupyter notebooks analysing judge scores vs. features (`analysis500.ipynb` is the main one).
-- `solutions/`, `Analysis/steps/` — rendered example solutions as Markdown for manual inspection.
-- `Cikkek/` — papers (PDF), git-ignored.
-- `old/` — deprecated code, kept for reference; don't build on it.
+- `src/` — all reusable code, imported as `src.*`. `src/run.py` is the only entry point:
+  `python -m src.run <config.yaml> [--set key=value] [--dry-run]`, run **from the project root**.
+  Tasks are registered in `TASKS` in `src/run.py`; each task module has a `run(cfg)` function.
+- `configs/` — base configs with defaults (`data.yaml`, `judges/*.yaml`, `features/*.yaml`).
+- `experiments/exp_NNN_name/` — `README.md`, `configs/` (inherit a base via `base:`), `results/` (git-ignored),
+  `analysis.ipynb`. `exp_004_judges_500/analysis.ipynb` is the main analysis.
+- `data/` — **git-ignored**. `processed/` holds the main inputs (`questions.csv`, `solutions.csv`, `steps.csv`,
+  `question_sets/questions_to_judge.csv`); `interim/` older intermediate tables; `raw/` original downloads.
+- `notebooks/` — exploratory notebooks not tied to one experiment.
+- `outputs/` — **git-ignored**. Markdown renderings of solutions/steps for manual inspection (`src.utils.write_solution_md`).
+- `docs/papers/` — papers (PDF), git-ignored. `docs/categories/` — step-category lists that were tried.
+- `archive/` — deprecated code (incl. the pre-refactor runners in `archive/runners_old/`); don't build on it.
 
 ## Conventions
 
-- Many scripts use paths relative to their own folder (e.g. `../data/final/...`), so run them
-  **from their directory**: `cd Judges/atlarun && python atlarun.py`.
-- Prefer parameterizable scripts (argparse, like `Features/embedding.py`) over hard-coded constants.
-- Never commit CSVs, model weights, PDFs, or anything under `data/`.
-- Long GPU runs: write results incrementally (batches) so a crash doesn't lose everything.
+- New runs = new config file in an experiment's `configs/`, not new scripts. Add parameters to the base config
+  and the task's `run(cfg)` instead of hard-coding constants.
+- All paths in configs are relative to the project root (`src.paths.resolve`). Notebooks start with a setup cell
+  that finds `ROOT` and use `ROOT / "..."` for paths.
+- Heavy libraries (`torch`, `transformers`, `ollama`, `sentence_transformers`) are imported inside functions so
+  `--dry-run` and the notebooks work without them.
+- Never commit CSVs, model weights, PDFs, or anything under `data/` or `experiments/*/results/`.
+- Long GPU runs: write results incrementally (batches) so a crash doesn't lose everything. Judge runs overwrite
+  their output CSV; use `--set output...=` or a new config to keep old results.

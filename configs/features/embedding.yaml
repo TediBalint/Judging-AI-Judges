@@ -1,0 +1,17 @@
+# Embedding similarity between solutions (SentenceTransformers).
+base: configs/data.yaml
+task: features.embedding
+data:
+  question_ids: null   # sample from all questions
+model:
+  name: voyageai/voyage-4-nano   # e.g. BAAI/bge-m3
+  device: cuda
+  dtype: bfloat16
+mode: per_question     # per_question | random_pairs
+n: 5000                # questions to sample (per_question) or pairs to sample (random_pairs)
+top_n: 5000            # rows kept in output.least_similar
+batch_size: 128
+seed: 42
+output:
+  scores: null         # all scores
+  least_similar: null  # optional: top_n least similar rows

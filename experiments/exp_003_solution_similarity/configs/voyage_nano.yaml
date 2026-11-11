@@ -1,0 +1,4 @@
+base: configs/features/embedding.yaml
+output:
+  scores: experiments/exp_003_solution_similarity/results/scores_vayagenano.csv
+  least_similar: experiments/exp_003_solution_similarity/results/least_similar_voyagenano.csv

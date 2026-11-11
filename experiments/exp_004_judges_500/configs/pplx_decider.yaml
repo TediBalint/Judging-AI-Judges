@@ -1,0 +1,3 @@
+base: configs/judges/pplx_decider.yaml
+output:
+  solutions: experiments/exp_004_judges_500/results/pplx_decider27B_judge.csv

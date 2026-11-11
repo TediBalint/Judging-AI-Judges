@@ -1,5 +1,6 @@
-# ---- Data (kept only on the home machine, never on GitHub) ----
+# ---- Data and run results (kept only on the home machine, never on GitHub) ----
 data/
+experiments/*/results/
 *.csv
 *.tsv
 *.parquet
@@ -13,7 +14,7 @@ data/
 *.arrow
 
 # ---- Papers (large, copyrighted) ----
-Cikkek/
+docs/papers/
 *.pdf
 
 # ---- Model weights / checkpoints ----
@@ -30,6 +31,7 @@ models/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+.ruff_cache/
 .venv/
 venv/
 .env
@@ -38,8 +40,6 @@ venv/
 # ---- Scratch / temp output ----
 temp/
 tmp/
-solutions/temp/
-solutions/test/
 
 # ---- Editor / OS ----
 .vscode/
@@ -52,5 +52,5 @@ Thumbs.db
 .claude/settings.local.json
 CLAUDE.local.md
 
-# ---- Generated per-solution step dumps ----
-Analysis/steps/sol_*.md
+# ---- Generated outputs (rendered solutions/steps, smoke-test runs) ----
+outputs/

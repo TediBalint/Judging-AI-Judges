@@ -1,0 +1,32 @@
+# Project dependencies (loose). The exact, reproducible environment is the `research` conda env,
+# rebuilt with ~/research-env/rebuild.sh from its lock files. Use this file for a fresh machine:
+#   conda env create -f environment.yml && conda activate judging-ai-judges
+name: judging-ai-judges
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      # core
+      - numpy
+      - pandas
+      - scipy
+      - scikit-learn
+      - statsmodels
+      - matplotlib
+      - seaborn
+      - pyyaml
+      - tqdm
+      # models (install torch with the CUDA build matching your GPU, see rebuild.sh)
+      - torch
+      - transformers
+      - accelerate
+      - bitsandbytes          # 4bit / 8bit quantization
+      - sentence-transformers # embedding similarity
+      - ollama                # Ollama Python client (step classifier, pplx-decider)
+      # notebooks
+      - jupyterlab
+      - ipykernel
+      - ipywidgets
+      - nbformat

@@ -1,0 +1,4 @@
+base: configs/features/step_classifier.yaml
+output:
+  steps: experiments/exp_004_judges_500/results/qwen27B_classified_steps.csv
+  solutions: experiments/exp_004_judges_500/results/qwen27B_solution_features.csv

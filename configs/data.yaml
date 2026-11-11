@@ -1,0 +1,7 @@
+# Shared input data. Every path in every config is relative to the project root.
+data:
+  questions: data/processed/questions.csv
+  solutions: data/processed/solutions.csv
+  steps: data/processed/steps.csv
+  question_ids: data/processed/question_sets/questions_to_judge.csv  # null = all questions
+  limit: null  # only use the first N solutions (classifier: first N questions); handy for smoke tests

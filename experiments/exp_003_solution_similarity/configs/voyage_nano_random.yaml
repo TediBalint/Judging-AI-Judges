@@ -1,0 +1,5 @@
+# Baseline: similarity of random solution pairs from different questions.
+base: configs/features/embedding.yaml
+mode: random_pairs
+output:
+  scores: experiments/exp_003_solution_similarity/results/scores_vayagenano_random.csv

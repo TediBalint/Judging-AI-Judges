@@ -1,0 +1,14 @@
+# Atla Selene 1 Mini as a 1-5 rubric judge over whole solutions.
+base: configs/data.yaml
+task: judge.selene
+model:
+  id: AtlaAI/Selene-1-Mini-Llama-3.1-8B
+  quantization: 4bit   # none | 4bit | 8bit
+device: auto           # auto | cuda | cpu
+generation:
+  temperature: 0.01
+  max_new_tokens: 512
+judge_runs: 1                 # repeated samples per solution (scores stored as a list)
+include_final_answer: false   # false: \boxed{} answer stripped, reference answer not shown
+output:
+  solutions: null             # set in the experiment config or with --set

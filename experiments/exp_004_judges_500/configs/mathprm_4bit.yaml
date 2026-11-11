@@ -1,0 +1,6 @@
+base: configs/judges/mathprm.yaml
+model:
+  quantization: 4bit
+output:
+  solutions: experiments/exp_004_judges_500/results/matprm_judge4Bit.csv
+  steps: experiments/exp_004_judges_500/results/matprm_steps4Bit.csv

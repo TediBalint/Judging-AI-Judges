@@ -1,0 +1,20 @@
+- Setup:
+    - Formalization
+    - Definition
+    - Assumption
+    - Base_Case
+- Strategy:
+    - Auxiliary_Construction
+    - Reduction_Goal_Shift 
+    - Claim_Conjecture
+- Core Execution:
+    - Algebraic_Manipulation
+    - Logical_Implication
+    - Theorem_Application
+    - Bounding_Inequality
+    - Case_Analysis
+- Conclusion:
+    - Synthesis 
+    - Verification
+    - Final_Conclusion
+

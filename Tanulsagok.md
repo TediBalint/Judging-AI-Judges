@@ -1,0 +1,5 @@
+- Jobb setup az egészre:
+    - Data file-ok csak otthon, code file-ok githubon, ssh otthoni gépre
+    - Claude code otthoni gépen
+    - Python futtatásra paraméterezhető fileok
+    - Jobb pipeline

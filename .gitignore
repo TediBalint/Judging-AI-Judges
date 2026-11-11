@@ -1,0 +1,56 @@
+# ---- Data (kept only on the home machine, never on GitHub) ----
+data/
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.jsonl
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.h5
+*.arrow
+
+# ---- Papers (large, copyrighted) ----
+Cikkek/
+*.pdf
+
+# ---- Model weights / checkpoints ----
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+checkpoints/
+models/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.*
+
+# ---- Scratch / temp output ----
+temp/
+tmp/
+solutions/temp/
+solutions/test/
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json
+CLAUDE.local.md
+
+# ---- Generated per-solution step dumps ----
+Analysis/steps/sol_*.md

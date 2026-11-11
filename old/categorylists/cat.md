@@ -1,0 +1,33 @@
+- Algebra:
+    - polinomial
+- Number Theory:
+    - divisibility
+    - modular
+    - prime_factorization    
+- Geometry:
+    - triangle_congruence_similarity
+    - angle_chasing
+    - ang_length_formulas
+    - circle_properties
+    - vector_geometry
+    - geometric_transformation
+- Combinatorics:
+    - permutations_combinations_variation
+    - inclusion_exclusion
+    - pigeonhole_principle
+    - recurrence_generating_functions
+    - graph_theory
+    - game_theory
+- General:
+    - construction 
+    - case_analysis
+    - algebraic_manipulation
+    - mathematical_induction
+    - proof_by_contradiction
+    - symmetry
+    - inequalities
+    - function_properties
+    - algorithm
+    - complex_theorem_use
+    - infinity
+    - set_theory

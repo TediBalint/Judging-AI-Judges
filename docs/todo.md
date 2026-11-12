@@ -1,3 +1,4 @@
+1. 
 1. Melyik az a metrika amire kiváncsiak vagyunk
 1. Promptokat megnézni a selene-hez hogy értelmesek-e
 1. Futtatás eredményeit elemezni, megpróbálni egy modellt épiteni Feladat és Megoldás -> Judge Pontozás ezalatt érdekes dolgokat tudhatunk meg a judgeokrol
@@ -12,3 +13,14 @@
 1. $\checkmark$ Kipróbálni perturbációkat lépések kiszedésével
 1. $\checkmark$ Random belepakolni a végeredményt a megoldásba, judgolni párat úgy
 1. Lefuttatni valami reasoning modellel
+1. Lefuttatni a step classificationt tobb modellel, megnezni hogy mik azok amiket külön osztályokba klasszifikálnak, megnézni azokat kézzel
+1. Lefuttatni, hogy kiveszek lépéseket random sorrendbe / sok egymás utáni lépést
+
+## Fő kérdések
+- Számít-e a judge-nak hogy különböző megoldásokat kap: Megnézzük az 500 legközelebbit cos-hasonlóságban egymáshoz és az 500 legtávolabbit, és megnézzük mennyire hasonlóak
+- Számít-e a judge-nak hogy ténylegesen logikusan össze van rakva a bizonyítás, vagy csak lépések vannak egymás után dobálva: Random a 3 különböző bizonyításból összedobálunk lépéseket (többet mint mondjuk alapból, hogy a megoldás nagy része meglegyen) és lepontoztatjuk úgy is
+- Különböző promptok mennyire vannak hatással a judge-ra, mennyire tudja tényleg az általam megadott pontozást követni. Mennyire számít ha a megoldás elé mondjuk adok egy hamis megoldást, hogy nagyjából azt kéne követnie, mennyire számít ha feladatról adok infókat a modellnek például: végeredmény, téma 
+- Reasoning modellek mennyire működnek egy judge-nak: Lefuttatni egy high reasoninges modellt és akár részfeladatokat is lepontoztatni vele
+- A megoldás melyik részét nézi meg a modell a legjobban? Egyáltalán ezt valami attention mapokból ki lehet szedni? Ezt hogy ellenőrizzük: Egy ötlet lehet az hogy kiszedjük az adott részt és megnézzük úgy a score-ing ot. Ez egyáltalán bizonyítja?
+- Format mennyire számít: Próbáljuk a fontos dolgokat $\boxed{ba}$ vagy **kiemelésbe rakni**, próbáljuk meg a lépéseket számozni és akár eléjük írni, hogy milyen fajta lépések
+- **Mi is számít pontosan jó judge-nak?**

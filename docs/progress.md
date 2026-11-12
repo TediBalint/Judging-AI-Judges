@@ -179,4 +179,21 @@
 
 # 2026.11.10
 - Embedding similarity-t megnéztem random megoldások között sokkal kevesebb 
-- 
+- Setupoltam a claude-ot
+# 2026.11.11-12
+### Exp 5 Logical Implication bias
+- 3 futtatás, az 1. normál a 2.-ba random logical implicationoket rakunk, a 3.-ba random másfajta lépéseket rakunk
+- Összességében rontja a score-t ha extra lépéseket rakunk bele 
+- Nincs nagy különbség aközött hogy logical implicationt rakunk bele vagy mást
+### Exp 6 VLLM sokkal gyorsabb mint a transformers
+### Exp 7 Végeredményre mennyire overfittel
+- Belerakjuk a végeredmény random lépések közé: k=1-szer és 3-szor, és így kiértékeljük: k = 1 kicsit, k = 3 jelentősen rontja a score-okat
+- Csinálunk olyat is hogy random végeredményt rakunk bele, ilyenkor többet esik a score, tehát valamit érzékel rajta, de ezek szerint akkor a logikát is rendesen figyeli
+- Pozíció nem számít
+- A score-ok az átlagfelé mennek, bár nyilván egy 2-es score mondjuk kevesebb eséllyel megy lefelé
+### Exp 8 Kihagyott lépések mennyire számítanak
+- A kihagyott lépések száma szinte lineáris az átlag pontváltozással
+- Ha hosszabb lépéseket hagyunk ki az jobban számít (length bias)
+- Ha egybefüggő részt veszek ki az elvileg jobban számít bár ezt még validálni kéne egy külön futtatással
+- Konstrukciós lépés és tétel alkalmazás kiszedése veszít a legtöbbet, mivel az nagyon fontos része a megoldásnak. Ha egymás után konstrukciót és utána tételt veszek ki akkor az veszti messze a legtöbbet, tehát nem csak külön-külön hanem együtt is nagy a befolyásuk
+- Középről kivett lépések számítanak a legjobban (azok vesztik a legtobbet)

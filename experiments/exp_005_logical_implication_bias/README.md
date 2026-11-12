@@ -8,10 +8,10 @@ independent of whether those steps add anything to the argument.
 | condition | input | Selene sees |
 |---|---|---|
 | `baseline` | `results/inputs/baseline.csv` (1500) | original solution |
-| `li_k3` | `results/inputs/li_k3.csv` (1200) | + up to 3 random *logical_implication* steps from the **other solutions to the same question** |
+| `logical_implication_k3` | `results/inputs/li_k3.csv` (1200) | + up to 3 random *logical_implication* steps from the **other solutions to the same question** |
 | `control_k3` | `results/inputs/control_k3.csv` (1200) | + the same number of random **non**-logical-implication steps from the same donors, at the **same positions** |
 
-- `li_k3 − baseline` = effect of adding logical implications; `li_k3 − control_k3` = effect of logical implications
+- `logical_implication_k3 − baseline` = effect of adding logical implications; `logical_implication_k3 − control_k3` = effect of logical implications
   *beyond simply adding more text*. Without the control, "longer solution" and "more implications" can't be told apart.
 - Step labels: Qwen-27B multi-label step classification from exp_004 (`qwen27B_classified_steps.csv`).
 - Steps are inserted at step boundaries (never after the last step). Per solution: 3 insertions for 807,

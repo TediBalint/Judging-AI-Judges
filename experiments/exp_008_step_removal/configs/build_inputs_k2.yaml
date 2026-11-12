@@ -1,0 +1,8 @@
+# Step 1: remove 2 step(s) per solution.
+base: configs/perturbations/remove_steps.yaml
+remove:
+  k: 2
+examples_dir: exp_008/k2
+output:
+  solutions: experiments/exp_008_step_removal/results/inputs/removed_k2.csv
+  removed_steps: experiments/exp_008_step_removal/results/inputs/removed_k2_steps.csv

@@ -1,0 +1,16 @@
+# Remove k whole steps (data.steps, i.e. src.steps.split_solution_into_parts) from each answer-stripped solution.
+# Writes the judge input and a table of the removed steps (with step-category labels if step_labels is set).
+base: configs/data.yaml
+task: data.remove_steps
+step_labels: experiments/exp_004_judges_500/results/qwen27B_classified_steps.csv   # 0/1 column per category; null = no labels
+remove:
+  k: 1                       # steps removed per solution (fewer if the solution has fewer removable steps)
+  exclude_first_last: true   # never remove the first step (answer header) or the last step (conclusion)
+  min_chars: 0               # only remove steps with at least this many characters
+drop_unperturbed: true       # leave out solutions where nothing could be removed
+seed: 42                     # same seed -> nested removal sets across k (k=2 removes the k=1 step + one more)
+n_examples: 10               # Markdown renderings with removed steps marked, written to outputs/solutions/<examples_dir>/
+examples_dir: remove_steps
+output:
+  solutions: null
+  removed_steps: null

@@ -1,0 +1,9 @@
+# Step 1b: three inserted answers per solution (distinct positions). Baseline is the same as k1, so not rewritten.
+base: configs/perturbations/insert_answer.yaml
+insert:
+  k: 3
+examples_dir: exp_007/k3
+output:
+  baseline: false
+  treatment: experiments/exp_007_random_answer_bias/results/inputs/answer_k3.csv
+  control: experiments/exp_007_random_answer_bias/results/inputs/wrong_k3.csv

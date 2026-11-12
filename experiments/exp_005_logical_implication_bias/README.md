@@ -20,6 +20,8 @@ independent of whether those steps add anything to the argument.
   summary at the start and the last `\boxed{}` at the end. Donor steps never come from a donor's first or last
   step and never contain `\boxed`, `</think>` or "final answer". The answer can still be restated in prose
   (for ~44% of solutions the answer string appears in the last 300 characters, e.g. "Therefore a + b = 23").
+- Inputs were built with the old `strip_final_answer`, which also deleted every `$$` display-math delimiter (fixed
+  2026-11-12, see exp_007 README); affects ~14 of 1500 solutions, not re-run.
 - Selene via **vLLM, FP8 weights** (`backend: vllm`), temperature 0.01, 512 tokens, 1 run; `answer_removal: none`
   because the inputs are already stripped. All three conditions use the same backend, so they're comparable with each
   other, but **not** directly with exp_004's Selene scores (transformers + bitsandbytes 4-bit, double BOS, answer

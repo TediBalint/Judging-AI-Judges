@@ -28,6 +28,8 @@ TASKS = {
     "features.step_classifier": "src.features.step_classifier",
     "features.embedding": "src.features.embedding",
     "data.insert_steps": "src.perturbations",
+    "data.insert_answer": "src.answer_perturbations",
+    "data.remove_steps": "src.step_removal",
 }
 
 

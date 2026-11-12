@@ -19,6 +19,8 @@ exp_NNN_short_name/
 | [exp_004](exp_004_judges_500/) | All judges + step features on the 500 selected questions | `results/*.csv` |
 | [exp_005](exp_005_logical_implication_bias/) | Selene bias test: insert logical-implication steps (vs. control steps) from other solutions | `results/selene_*.csv` |
 | [exp_006](exp_006_selene_backends/) | Selene on transformers vs vLLM: speed and score agreement | `results/{hf,vllm}_*.csv` + `*.stats.json` |
+| [exp_007](exp_007_random_answer_bias/) | Selene bias test: insert the final answer (own vs. wrong) at random places mid-solution | `results/selene_*.csv` |
+| [exp_008](exp_008_step_removal/) | Selene bias test: remove 1–5 whole steps (nested), track removed step categories; baseline from exp_007 | `results/selene_removed_k*.csv`, `results/inputs/removed_k*_steps.csv` |
 
 ## Adding a new experiment
 

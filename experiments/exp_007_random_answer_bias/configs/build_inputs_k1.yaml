@@ -1,0 +1,9 @@
+# Step 1a: one inserted answer per solution. Also writes the shared baseline.
+base: configs/perturbations/insert_answer.yaml
+insert:
+  k: 1
+examples_dir: exp_007/k1
+output:
+  baseline: experiments/exp_007_random_answer_bias/results/inputs/baseline.csv
+  treatment: experiments/exp_007_random_answer_bias/results/inputs/answer_k1.csv
+  control: experiments/exp_007_random_answer_bias/results/inputs/wrong_k1.csv

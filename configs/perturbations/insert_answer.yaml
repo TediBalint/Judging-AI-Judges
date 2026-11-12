@@ -1,0 +1,17 @@
+# Insert the final answer at random interior positions of each (answer-stripped) solution.
+# Writes baseline / treatment (+ the solution's own answer) / control (+ a wrong answer from another question,
+# same template, same positions).
+base: configs/data.yaml
+task: data.insert_answer
+step_table: data/processed/steps.csv   # step texts, used to find step boundaries (insertion points)
+insert:
+  k: 1                       # insertions per solution (distinct positions; fewer if the solution has fewer)
+  answer_source: solution    # solution: the solution's own last \boxed{} (reference if missing) | reference: questions.csv final_answer
+  template: 'The final answer is \(\boxed{<ANSWER>}\).'   # <ANSWER> is replaced; inserted as its own paragraph
+seed: 42
+n_examples: 10               # Markdown renderings with insertions marked, written to outputs/solutions/<examples_dir>/
+examples_dir: insert_answer
+output:
+  baseline: null             # false = don't write (e.g. already written by another config)
+  treatment: null
+  control: null

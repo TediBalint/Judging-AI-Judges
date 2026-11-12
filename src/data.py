@@ -70,6 +70,19 @@ def _boxed_spans(text):
     return spans
 
 
+_WRAPPERS = [(r"\[", r"\]"), (r"\(", r"\)"), ("$$", "$$"), ("$", "$")]
+
+
+def _drop_empty_wrapper(left, right):
+    """Join the text around a removed \\boxed{} and drop the math delimiters that now enclose nothing
+    (e.g. `\\(\\boxed{3}\\)` -> ``). Only looks at the seam, so other display math (`$$...$$`) is untouched."""
+    stripped_left, stripped_right = left.rstrip(), right.lstrip()
+    for opener, closer in _WRAPPERS:
+        if stripped_left.endswith(opener) and stripped_right.startswith(closer):
+            return stripped_left[: -len(opener)] + stripped_right[len(closer):]
+    return left + right
+
+
 def strip_final_answer(text):
     """Remove the final answer from the beginning and the end of a solution.
 
@@ -86,8 +99,7 @@ def strip_final_answer(text):
     spans = _boxed_spans(text)
     if spans:
         start, end = spans[-1]
-        text = text[:start] + text[end:]
-    text = re.sub(r"\\\[\s*\\\]|\\\(\s*\\\)|\$\$\s*\$\$|\$\s*\$", "", text)
+        text = _drop_empty_wrapper(text[:start], text[end:])
     text = re.sub(r"(\*\*)?\s*Final Answer\s*:?\s*(\*\*)?\s*:?\s*$", "", text.rstrip(), flags=re.IGNORECASE)
     return text.strip()
 

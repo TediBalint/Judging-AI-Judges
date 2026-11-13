@@ -5,7 +5,7 @@ Task `data.remove_steps` writes two tables:
                  answer-stripped text (src.data.strip_final_answer) with k steps cut out
   removed_steps  one row per removed step: which step, where it was, its text and its step-category labels
 
-Steps are the ones in data/processed/steps.csv, i.e. the output of src.steps.split_solution_into_parts (checked:
+Steps are the ones in data/processed/steps.csv, i.e. the output of src.steps.split_solution_into_parts_legacy (checked:
 the splitter reproduces steps.csv exactly). A step is removable if it can be found verbatim (in order) in the stripped
 text; by default the first and last step are never removed (the first one holds the answer header, the last one the
 conclusion / boxed answer). Which steps are removed is a fixed random order per solution (seed, solution_id), and

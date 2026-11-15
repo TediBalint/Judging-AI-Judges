@@ -3,10 +3,10 @@
 import numpy as np
 
 from src.data import load_solutions, read_csv
+from src.prompts import MATHPRM_FINAL_ANSWER_SUFFIX, MATHPRM_SYSTEM_PROMPT
 from src.utils import ensure_parent
 
 STEP_SEPARATOR = "<extra_0>"
-SYSTEM_PROMPT = "Please reason step by step, and put your final answer within \\boxed{}."
 
 
 def make_step_rewards(logits, token_masks):
@@ -24,9 +24,9 @@ def evaluate_steps(step_list, query, model, tokenizer, final_answer=None):
     import torch
 
     if final_answer is not None:
-        query = f"{query}\nCorrect final answer: {final_answer}"
+        query = query + MATHPRM_FINAL_ANSWER_SUFFIX.format(final_answer=final_answer)
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": MATHPRM_SYSTEM_PROMPT},
         {"role": "user", "content": query},
         {"role": "assistant", "content": STEP_SEPARATOR.join(step_list) + STEP_SEPARATOR},
     ]

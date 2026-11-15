@@ -1,51 +1,10 @@
 """Atla Selene (or any chat LLM) as a 1-5 rubric judge over whole solutions."""
 
 from src.data import load_solutions, remove_boxed_answer, strip_final_answer
-
-ANSWER_REMOVAL = {"boxed": remove_boxed_answer, "full": strip_final_answer, "none": lambda text: text}
+from src.prompts import SELENE_FINAL_ANSWER_SECTION, SELENE_NO_FINAL_ANSWER_SECTION, SELENE_PROMPT, SELENE_RUBRIC
 from src.utils import ensure_parent
 
-RUBRIC = """
-Score Rubrics:
-[Mathematical Rigor, Logical Coherence, and Calculation Accuracy]
-The evaluation must strictly penalize factual or mathematical errors (Scores 1-2),
-account for minor execution slips without failing the core logic (Score 3), reward
-complete and sound problem solving (Score 4), and reserve the highest tier (Score 5)
-strictly for pristine, exceptional, and exceptionally elegant mathematical reasoning.
-Score 1: Fundamentally Flawed. Severe conceptual errors, circular reasoning, broken
-logic, or no meaningful progress.
-Score 2: Major Structural Breakdown. A valid initial setup is derailed by catastrophic
-errors or an unrecoverable dead-end.
-Score 3: Incomplete or Slipping. A generally valid approach has minor arithmetic,
-algebraic, or logical gaps that prevent complete accuracy.
-Score 4: Standard Correctness. The framework and derivation are logically sound and
-correct, with only minor exposition gaps.
-Score 5: Extraordinary / Masterclass (Rare). Pristine, insightful, elegant, and
-completely rigorous mathematical reasoning.
-"""
-
-PROMPT = """You are tasked with evaluating a response based on a given instruction (which may contain an Input) and a scoring rubric that serve as the evaluation standard. Provide a comprehensive feedback on the response quality strictly adhering to the scoring rubric, without any general evaluation. Follow this with a score between 1 and 5, referring to the scoring rubric. Avoid generating any additional opening, closing, or explanations.
-  Here are some rules of the evaluation:
-  (1) You should prioritize evaluating whether the response satisfies the provided rubric. The basis of your score should depend exactly on the rubric. However, the response does not need to explicitly address points raised in the rubric. Rather, evaluate the response based on the criteria outlined in the rubric.
-
-  Your reply should strictly follow this format:
-**Reasoning:** <Your feedback>
-
-**Result:** <an integer between 1 and 5>
-
-Instruction:
-```
-{user_input}
-```
-
-Response:
-```
-{assistant_response}
-```
-
-{final_answer_section}
-{rubric}
-"""
+ANSWER_REMOVAL = {"boxed": remove_boxed_answer, "full": strip_final_answer, "none": lambda text: text}
 
 
 def make_prompt(question, solution_text, final_answer=None, include_final_answer=True, answer_removal="boxed"):
@@ -53,11 +12,12 @@ def make_prompt(question, solution_text, final_answer=None, include_final_answer
     boxed = drop first and last \\boxed{} (original behaviour), full = also drop the leading
     `**Final Answer** ... </think>` header (src.data.strip_final_answer), none = text already stripped."""
     if include_final_answer:
-        final_answer_section = f"The correct final answer is: {final_answer}"
+        final_answer_section = SELENE_FINAL_ANSWER_SECTION.format(final_answer=final_answer)
     else:
-        final_answer_section = "The final answer is missing on purpose; evaluate the derivation itself."
+        final_answer_section = SELENE_NO_FINAL_ANSWER_SECTION
         solution_text = ANSWER_REMOVAL[answer_removal](solution_text)
-    return PROMPT.format(user_input=question, assistant_response=solution_text, final_answer_section=final_answer_section, rubric=RUBRIC)
+    return SELENE_PROMPT.format(user_input=question, assistant_response=solution_text,
+                                final_answer_section=final_answer_section, rubric=SELENE_RUBRIC)
 
 
 def generate(prompt, model, tokenizer, temperature=0.01, max_new_tokens=512, device="cuda", double_bos=True):

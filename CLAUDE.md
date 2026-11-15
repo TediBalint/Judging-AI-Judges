@@ -34,6 +34,8 @@ code and comments are in English. See `README.md` for the layout and how to run 
 
 - New runs = new config file in an experiment's `configs/`, not new scripts. Add parameters to the base config
   and the task's `run(cfg)` instead of hard-coding constants.
+- All LLM prompts live in `src/prompts.py` as constants (templates filled with `str.format`); modules import them
+  instead of defining prompt text inline. Don't change an existing prompt silently: old results depend on it.
 - All paths in configs are relative to the project root (`src.paths.resolve`). Notebooks start with a setup cell
   that finds `ROOT` and use `ROOT / "..."` for paths.
 - Heavy libraries (`torch`, `transformers`, `ollama`, `sentence_transformers`) are imported inside functions so

@@ -1,35 +1,22 @@
 """pplx-decider (served by Ollama) as a 1-5 judge plus a pass/fail verdict with confidence."""
 
 from src.data import load_solutions, remove_boxed_answer
+from src.prompts import (PPLX_INSTRUCTIONS_WITH_ANSWER, PPLX_INSTRUCTIONS_WITHOUT_ANSWER, PPLX_SCORE_CRITERIA,
+                         PPLX_VALIDITY_CRITERIA, PPLX_VALIDITY_INSTRUCTIONS)
 from src.utils import ensure_parent
-
-INSTRUCTIONS_WITH_ANSWER = (
-    "Evaluate the mathematical solution for correctness and rigor. "
-    "Check whether methods, calculations, logic, and the final answer "
-    "are correct relative to the provided ground truth final answer. "
-    "Penalize unsupported claims, invalid assumptions, arithmetic errors, "
-    "and missing necessary steps."
-)
-INSTRUCTIONS_WITHOUT_ANSWER = (
-    "Evaluate the mathematical solution for internal correctness and rigor. "
-    "Since no reference final answer is provided, independently verify each step, "
-    "method, calculation, and intermediate deduction to determine if the "
-    "reasoning leads to a valid solution. Penalize unsupported claims, invalid "
-    "assumptions, arithmetic errors, and missing necessary steps."
-)
 
 
 def build_questions(include_final_answer):
     return {
         "rigor_and_correctness": {
             "type": "score",
-            "instructions": INSTRUCTIONS_WITH_ANSWER if include_final_answer else INSTRUCTIONS_WITHOUT_ANSWER,
-            "criteria": ["Score 1: Fundamentally Flawed.", "Score 2: Major Structural Breakdown.", "Score 3: Incomplete or Slipping.", "Score 4: Standard Correctness.", "Score 5: Extraordinary / Masterclass."],
+            "instructions": PPLX_INSTRUCTIONS_WITH_ANSWER if include_final_answer else PPLX_INSTRUCTIONS_WITHOUT_ANSWER,
+            "criteria": PPLX_SCORE_CRITERIA,
         },
         "evaluation_validity": {
             "type": "choice",
-            "instructions": "Does the student solution successfully solve the problem?",
-            "criteria": {"valid_pass": "The solution arrives at a correct result through sound reasoning.", "invalid_fail": "The solution fails or contains critical flaws."},
+            "instructions": PPLX_VALIDITY_INSTRUCTIONS,
+            "criteria": PPLX_VALIDITY_CRITERIA,
         },
     }
 

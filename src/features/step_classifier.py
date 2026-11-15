@@ -16,26 +16,16 @@ import time
 import pandas as pd
 
 from src.data import load_question_ids, read_csv
+from src.prompts import STEP_MULTI_LABEL_PROMPT, STEP_SINGLE_LABEL_PROMPT
 from src.utils import ensure_parent
 
 
 def make_single_prompt(step_text, categories):
-    cat_list = ", ".join(categories)
-    return f"""Classify this math step into exactly one of these categories
-    ({cat_list}).
-    Return only the category name.\n\nStep: {step_text}\nCategory:"""
+    return STEP_SINGLE_LABEL_PROMPT.format(categories=", ".join(categories), step=step_text)
 
 
 def make_multi_prompt(step_text, categories):
-    cat_list = ", ".join(categories)
-    return f"""Classify this math step into one or more of these categories:
-{cat_list}
-
-Select all categories that apply. Return only the category names,
-separated by commas. Do not include explanations.
-
-Step: {step_text}
-Categories:"""
+    return STEP_MULTI_LABEL_PROMPT.format(categories=", ".join(categories), step=step_text)
 
 
 def parse_labels(text, categories, multi=True):

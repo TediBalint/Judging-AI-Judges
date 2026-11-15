@@ -1,0 +1,13 @@
+# Step 2: judge the mixed solutions (length factor 0.8), vLLM (FP8), same setup as exp_005/exp_007/exp_008.
+# Inputs are already answer-stripped, so answer_removal: none.
+# Run with the vllm env: /home/research/miniconda3/envs/vllm/bin/python -m src.run <this file>
+base: configs/judges/selene.yaml
+backend: vllm
+model:
+  quantization: fp8
+data:
+  solutions: experiments/exp_010_mixed_solutions/results/inputs/mixed_f080.csv
+include_final_answer: false
+answer_removal: none
+output:
+  solutions: experiments/exp_010_mixed_solutions/results/selene_mixed_f080.csv

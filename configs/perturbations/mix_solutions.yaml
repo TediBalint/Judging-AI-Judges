@@ -1,0 +1,18 @@
+# Mix the solutions of each question into one solution: steps sampled at random from all its (answer-stripped)
+# solutions, kept in order by their relative position (src/mixed_solutions.py). Writes the judge input + a step table.
+base: configs/data.yaml
+task: data.mix_solutions
+mix:
+  length_factor: 1.0     # mixed length = round(factor * mean number of steps of the question's solutions)
+  min_solutions: 2       # questions with fewer (non-empty) solutions are skipped
+  exclude_last_step: false  # true: leave the last step (conclusion) of every solution out of the pool
+splitter:                # src.steps.split_solution_into_parts settings (same as configs/split_steps.yaml)
+  min_length: 20
+  max_len: 500
+  lead_in_max: 100
+seed: 42
+n_examples: 10           # Markdown renderings (source of every step marked) written to outputs/<examples_dir>/f<factor>/
+examples_dir: randSolutionsTest
+output:
+  solutions: null
+  steps: null

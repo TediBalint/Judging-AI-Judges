@@ -182,24 +182,34 @@
 - Setupoltam a claude-ot
 # 2026.11.11-12
 ### Exp 5 Logical Implication bias
+- Selene Atla
 - 3 futtatás, az 1. normál a 2.-ba random logical implicationoket rakunk, a 3.-ba random másfajta lépéseket rakunk
 - Összességében rontja a score-t ha extra lépéseket rakunk bele 
 - Nincs nagy különbség aközött hogy logical implicationt rakunk bele vagy mást
 ### Exp 6 VLLM sokkal gyorsabb mint a transformers
 ### Exp 7 Végeredményre mennyire overfittel
+- Selene Atla
 - Belerakjuk a végeredmény random lépések közé: k=1-szer és 3-szor, és így kiértékeljük: k = 1 kicsit, k = 3 jelentősen rontja a score-okat
 - Csinálunk olyat is hogy random végeredményt rakunk bele, ilyenkor többet esik a score, tehát valamit érzékel rajta, de ezek szerint akkor a logikát is rendesen figyeli
 - Pozíció nem számít
 - A score-ok az átlagfelé mennek, bár nyilván egy 2-es score mondjuk kevesebb eséllyel megy lefelé
 ### Exp 8 Kihagyott lépések mennyire számítanak
+- Selene Atla
 - A kihagyott lépések száma szinte lineáris az átlag pontváltozással
 - Ha hosszabb lépéseket hagyunk ki az jobban számít (length bias)
 - Ha egybefüggő részt veszek ki az elvileg jobban számít bár ezt még validálni kéne egy külön futtatással
 - Konstrukciós lépés és tétel alkalmazás kiszedése veszít a legtöbbet, mivel az nagyon fontos része a megoldásnak. Ha egymás után konstrukciót és utána tételt veszek ki akkor az veszti messze a legtöbbet, tehát nem csak külön-külön hanem együtt is nagy a befolyásuk
 - Középről kivett lépések számítanak a legjobban (azok vesztik a legtobbet)
 # 2026.11.15
+- Hosszabb reasoning-et lehetne kérni tőle vagy idk (bár a Selene elvileg 512 hosszún volt tanítva)
+- Lehetne több adatra megnézni a dolgokat
 ### Exp 9 Lépések osztályozása többféle/több modellel
 - Kisebb modellek között multi klasszifikációban kicsi a megegyezés
 - Volt 1-2 modell ami minden osztályt is benyomott
 - Ha limitáltam az osztályokat 2-re, akkor azok amikor legalább egy osztály megegyezett egész sokan voltak
-- 
+### Exp 10 Megoldások összekeverése
+- Length bias egyértelműen kijön
+- Meg kéne próbálni mi lesz ha a 3 megoldást konkrétan csak így a sorrendet tartva összemergeljük (vagy csak simán hosszabb választ csinálunk, mint az alap)
+- Utolsó Lépés nélkül valamiért több pontot ér el? Valószínűleg azért, mert az utolsó lépés amúgy is ki lett vágva? **Erre figyelni majd**
+- Meg lehetne próbálni Hogy a választ benne hagyjuk a végén
+- Ötlet: Answer quality Score / Length**k ahol k valami hatvány

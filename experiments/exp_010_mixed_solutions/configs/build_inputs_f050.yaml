@@ -1,0 +1,7 @@
+# Step 1: one mixed solution per question, length = 0.5 x the mean number of steps of its solutions.
+base: configs/perturbations/mix_solutions.yaml
+mix:
+  length_factor: 0.5
+output:
+  solutions: experiments/exp_010_mixed_solutions/results/inputs/mixed_f050.csv
+  steps: experiments/exp_010_mixed_solutions/results/inputs/mixed_f050_steps.csv

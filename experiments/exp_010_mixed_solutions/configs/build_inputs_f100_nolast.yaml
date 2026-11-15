@@ -1,0 +1,9 @@
+# Step 1: one mixed solution per question, length = 1.0 x the mean number of steps of its solutions, with the final
+# step (conclusion) of every solution left out of the pool. Otherwise identical to build_inputs_f100.yaml.
+base: configs/perturbations/mix_solutions.yaml
+mix:
+  length_factor: 1.0
+  exclude_last_step: true
+output:
+  solutions: experiments/exp_010_mixed_solutions/results/inputs/mixed_f100_nolast.csv
+  steps: experiments/exp_010_mixed_solutions/results/inputs/mixed_f100_nolast_steps.csv

@@ -30,6 +30,7 @@ TASKS = {
     "data.insert_steps": "src.perturbations",
     "data.insert_answer": "src.answer_perturbations",
     "data.remove_steps": "src.step_removal",
+    "data.mix_solutions": "src.mixed_solutions",
     "data.split_steps": "src.steps",
 }
 

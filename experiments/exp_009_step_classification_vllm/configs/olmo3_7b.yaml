@@ -1,0 +1,8 @@
+# OLMo 3 7B Instruct (AI2, fully open data), quantized to FP8 on load (BF16 is 14.6 GB, too big with a KV cache).
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+model:
+  id: allenai/Olmo-3-7B-Instruct
+  quantization: fp8
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/olmo3_7b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/olmo3_7b_solution_features.csv

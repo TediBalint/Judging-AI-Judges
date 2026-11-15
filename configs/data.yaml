@@ -5,3 +5,4 @@ data:
   steps: data/processed/steps.csv
   question_ids: data/processed/question_sets/questions_to_judge.csv  # null = all questions
   limit: null  # only use the first N solutions (classifier: first N questions); handy for smoke tests
+  solution_limit: null  # split_steps / step_classifier: only the first N solutions of the selected questions

@@ -197,3 +197,9 @@
 - Ha egybefüggő részt veszek ki az elvileg jobban számít bár ezt még validálni kéne egy külön futtatással
 - Konstrukciós lépés és tétel alkalmazás kiszedése veszít a legtöbbet, mivel az nagyon fontos része a megoldásnak. Ha egymás után konstrukciót és utána tételt veszek ki akkor az veszti messze a legtöbbet, tehát nem csak külön-külön hanem együtt is nagy a befolyásuk
 - Középről kivett lépések számítanak a legjobban (azok vesztik a legtobbet)
+# 2026.11.15
+### Exp 9 Lépések osztályozása többféle/több modellel
+- Kisebb modellek között multi klasszifikációban kicsi a megegyezés
+- Volt 1-2 modell ami minden osztályt is benyomott
+- Ha limitáltam az osztályokat 2-re, akkor azok amikor legalább egy osztály megegyezett egész sokan voltak
+- 

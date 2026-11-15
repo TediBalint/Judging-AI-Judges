@@ -1,0 +1,9 @@
+# Llama 3.1 8B Instruct (Meta), quantized to FP8 on load (~8.5 GB). unsloth's ungated mirror of
+# meta-llama/Llama-3.1-8B-Instruct (same weights; the meta-llama repo needs an HF token).
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+model:
+  id: unsloth/Llama-3.1-8B-Instruct
+  quantization: fp8
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/llama31_8b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/llama31_8b_solution_features.csv

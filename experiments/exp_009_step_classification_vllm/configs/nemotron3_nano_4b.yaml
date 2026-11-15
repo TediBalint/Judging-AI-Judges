@@ -1,0 +1,9 @@
+# NVIDIA Nemotron 3 Nano 4B, BF16 (~8 GB), hybrid Mamba-Transformer. Reasons by default -> thinking off.
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+model:
+  id: nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16
+classifier:
+  chat_template_kwargs: {enable_thinking: false}
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/nemotron3_nano_4b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/nemotron3_nano_4b_solution_features.csv

@@ -1,0 +1,5 @@
+# Step 1: split the 1500 solutions of the 500 questions in questions_to_judge.csv (data.question_ids from
+# configs/data.yaml) with the new lossless splitter.
+base: configs/split_steps.yaml
+output:
+  steps: data/processed/steps_v2.csv

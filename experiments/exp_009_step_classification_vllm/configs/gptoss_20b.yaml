@@ -1,0 +1,19 @@
+# gpt-oss 20B via Ollama (MXFP4): in vLLM the weights take 13.8 GiB and nothing is left for the KV cache on 16 GB.
+# Ollama cannot switch its reasoning off (think = low/medium/high only), so the prompt is written by hand in the
+# harmony format (same system message as Ollama's template) and the answer starts directly in the `final` channel:
+# the model skips the `analysis` (reasoning) channel. Run with the research env's python (run.sh picks it from `backend`).
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+backend: ollama
+model:
+  name: gpt-oss:20b
+classifier:
+  think: false
+  num_predict: 50
+  raw_prompt: "<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\nKnowledge cutoff: 2024-06\n\nReasoning: low\n\n# Valid channels: analysis, commentary, final. Channel must be included for every message.<|end|><|start|>user<|message|>{prompt}<|end|><|start|>assistant<|channel|>final<|message|>"
+batch_size: 200       # saved to disk after every 200 steps (Ollama is slow: 2000 would be up to ~40 min of work)
+ollama:
+  parallel: 4
+  num_ctx: 2048
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/gptoss_20b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/gptoss_20b_solution_features.csv

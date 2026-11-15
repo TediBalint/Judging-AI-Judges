@@ -1,0 +1,17 @@
+# DeepSeek-R1-0528-Qwen3-8B, quantized to FP8 on load (~9 GB). It always reasons, and on this task it needs
+# ~2500 tokens per step (41/64 steps did not finish within 3072 tokens in the smoke test, ~13 h for all steps).
+# The reasoning is replaced by a prefilled one-line think block + "Categories: "; an empty think block alone does not
+# work (the model starts reasoning in the answer). Labels = first line of the answer. Sampling as recommended by DeepSeek.
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+model:
+  id: deepseek-ai/DeepSeek-R1-0528-Qwen3-8B
+  quantization: fp8
+classifier:
+  prefill: "<think>\nI only need to output the matching category names, comma-separated.\n</think>\n\nCategories: "
+  stop: ["\n", "Ċ"]   # Ċ = newline as vLLM sees it with this tokenizer (byte-level symbol, see fix_byte_level)
+  num_predict: 60
+  temperature: 0.6
+  top_p: 0.95
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/deepseek_r1_8b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/deepseek_r1_8b_solution_features.csv

@@ -1,0 +1,9 @@
+# Falcon-H1 3B Instruct (TII), BF16 (~6.3 GB), hybrid Mamba-Transformer.
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+vllm:
+  max_num_seqs: 64   # hybrid model: per-sequence Mamba state; with the default 256 the startup profiling wants 16 GB
+model:
+  id: tiiuae/Falcon-H1-3B-Instruct
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/falcon_h1_3b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/falcon_h1_3b_solution_features.csv

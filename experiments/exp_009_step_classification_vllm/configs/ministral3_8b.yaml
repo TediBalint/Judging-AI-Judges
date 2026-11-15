@@ -1,0 +1,11 @@
+# Ministral 3 8B Instruct (Mistral AI), the repo's own FP8 weights (~10 GB, text only: vision encoder off).
+# The repo ships the weights twice (consolidated.safetensors = Mistral format); only the HF-format files are downloaded.
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+model:
+  id: mistralai/Ministral-3-8B-Instruct-2512
+  download_ignore: ["consolidated.safetensors"]
+vllm:
+  limit_mm_per_prompt: {image: 0}
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/ministral3_8b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/ministral3_8b_solution_features.csv

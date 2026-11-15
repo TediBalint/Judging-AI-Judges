@@ -1,6 +1,6 @@
 1. 
 1. Melyik az a metrika amire kiváncsiak vagyunk
-1. Promptokat megnézni a selene-hez hogy értelmesek-e
+1. Selene-re megnézni különböző promptokra
 1. Futtatás eredményeit elemezni, megpróbálni egy modellt épiteni Feladat és Megoldás -> Judge Pontozás ezalatt érdekes dolgokat tudhatunk meg a judgeokrol
 1. $\checkmark$ Selene-t lefuttatni ugy is hogy kitoroljuk az első answert is 
 1. $\checkmark$ Leffuttatni Selene-t ugy is, hogy random logical implicationoket rakunk bele
@@ -13,8 +13,13 @@
 1. $\checkmark$ Kipróbálni perturbációkat lépések kiszedésével
 1. $\checkmark$ Random belepakolni a végeredményt a megoldásba, judgolni párat úgy
 1. Lefuttatni valami reasoning modellel
-1. Lefuttatni a step classificationt tobb modellel, megnezni hogy mik azok amiket külön osztályokba klasszifikálnak, megnézni azokat kézzel
+1. $\checkmark$ Lefuttatni a step classificationt tobb modellel, megnezni hogy mik azok amiket külön osztályokba klasszifikálnak, megnézni azokat kézzel
+1. Lefuttatni a nagyobb modellekre a step classificationt
+1. Lefuttatni reasoning-el a step classification
+1. Lefuttatni különböző promptokra a step classificationt
+1. Lefuttatni csak binary classificationre
 1. Lefuttatni, hogy kiveszek lépéseket random sorrendbe / sok egymás utáni lépést
+1. 
 
 ## Fő kérdések
 - Számít-e a judge-nak hogy különböző megoldásokat kap: Megnézzük az 500 legközelebbit cos-hasonlóságban egymáshoz és az 500 legtávolabbit, és megnézzük mennyire hasonlóak

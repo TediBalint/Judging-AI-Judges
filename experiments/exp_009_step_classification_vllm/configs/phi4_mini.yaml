@@ -1,0 +1,7 @@
+# Phi-4-mini-instruct (Microsoft), 3.8B, BF16 (~7.7 GB).
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+model:
+  id: microsoft/Phi-4-mini-instruct
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/phi4_mini_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/phi4_mini_solution_features.csv

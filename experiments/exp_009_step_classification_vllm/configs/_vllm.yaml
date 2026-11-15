@@ -1,0 +1,12 @@
+# Shared settings of the exp_009 runs (not run directly): multi-label classification of the steps_v2 steps of the
+# 1500 solutions in data/processed/question_sets/questions_to_judge.csv, with the exp_002 prompt and categories.
+base: configs/features/step_classifier.yaml
+backend: vllm
+data:
+  steps: data/processed/steps_v2.csv
+classifier:
+  multi_label: true
+batch_size: 2000      # steps per vLLM call; saved after each
+vllm:
+  max_model_len: 2048
+  gpu_memory_utilization: 0.9    # 0.92 failed: Windows keeps ~1.3 GiB, only ~14.5 GiB free

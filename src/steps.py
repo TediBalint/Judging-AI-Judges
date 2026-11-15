@@ -247,3 +247,55 @@ def split_solution_into_parts_legacy(text, min_length=10, max_bracket_len=100):
             valid_parts.append(cleaned_part)
 
     return valid_parts
+
+
+# --- task: data.split_steps --------------------------------------------------------------------------------------
+
+
+def split_solutions_df(solutions_df, **split_kwargs):
+    """One row per step: solution_id, step_index, step_text (raw slice, lossless), char_start, char_end, n_chars
+    (stripped length) and is_header (the leftover answer header up to `</think>`, always step 0 when present)."""
+    import pandas as pd
+
+    rows = []
+    for solution_id, text in zip(solutions_df["solution_id"], solutions_df["solution_text"]):
+        text = "" if pd.isna(text) else str(text)
+        has_header = _THINK_END in text
+        pos = 0
+        for index, part in enumerate(split_solution_into_parts(text, **split_kwargs)):
+            rows.append({
+                "solution_id": solution_id,
+                "step_index": index,
+                "step_text": part,
+                "char_start": pos,
+                "char_end": pos + len(part),
+                "n_chars": len(part.strip()),
+                "is_header": has_header and index == 0,
+            })
+            pos += len(part)
+    return pd.DataFrame(rows)
+
+
+def run(cfg):
+    """Split the solutions of data.question_ids (all solutions if null) and write output.steps."""
+    from src.data import load_question_ids, read_csv
+    from src.utils import ensure_parent
+
+    data = cfg["data"]
+    solutions_df = read_csv(data["solutions"])
+    if data.get("question_ids"):
+        solutions_df = solutions_df[solutions_df["question_id"].isin(load_question_ids(data["question_ids"]))]
+    if data.get("solution_limit"):
+        solutions_df = solutions_df.head(int(data["solution_limit"]))
+    steps_df = split_solutions_df(solutions_df, **(cfg.get("splitter") or {}))
+
+    # Lossless check: the steps of every solution concatenate back to its text.
+    joined = steps_df.groupby("solution_id", sort=False)["step_text"].agg("".join)
+    original = solutions_df.set_index("solution_id")["solution_text"].fillna("").astype(str)
+    assert (joined == original.loc[joined.index]).all(), "steps do not join back to the solutions"
+
+    path = ensure_parent(cfg["output"]["steps"])
+    steps_df.to_csv(path, index=False)
+    body = steps_df[~steps_df["is_header"]]
+    print(f"{len(solutions_df)} solutions -> {len(steps_df)} steps ({len(body)} without headers, "
+          f"median {body['n_chars'].median():.0f} chars). Wrote {path}")

@@ -1,15 +1,46 @@
-# Classify every step of the selected solutions with an Ollama LLM; counts are aggregated per solution.
+# Classify every step of the selected solutions with an LLM; counts are aggregated per solution.
 # Resumable: steps already present in output.steps are skipped.
 base: configs/data.yaml
 task: features.step_classifier
+backend: ollama        # ollama (one request per step) | vllm (batched; run with the `vllm` conda env's python)
 model:
-  name: qwen3.8:27b
+  name: qwen3.8:27b    # ollama model name
+  id: null             # vllm: HuggingFace repo id
+  quantization: null   # vllm: null (checkpoint's own) | fp8 (quantize on load)
+  download_ignore: []  # vllm: repo files not to download (glob patterns)
 classifier:
   multi_label: true    # true: comma-separated labels per step; false: exactly one label
-  think: false
-  num_predict: 50
+  think: false         # ollama only
+  num_predict: 50      # max new tokens (raise for reasoning models)
   temperature: 0.0
-batch_size: 50         # save to disk after every N steps
+  top_p: 1.0           # vllm only
+  chat_template_kwargs: {}   # vllm: e.g. {enable_thinking: false} (Qwen), {reasoning_effort: low} (gpt-oss)
+  answer_marker: null  # vllm: labels are read only after the last occurrence of this string (e.g. "</think>")
+  skip_special_tokens: true  # vllm: false keeps special tokens in the output (needed to see gpt-oss channels)
+  system_prompt: null
+  stop: []             # vllm: stop strings, e.g. ["\n"] to keep only the first line of the answer
+  prefill: null        # vllm: start of the assistant answer, e.g. "<think>\n\n</think>\n\n" makes R1-style models skip reasoning
+  raw_prompt: null     # ollama: hand-written prompt sent with raw=True (Ollama template skipped); {prompt} = the user turn.
+                       #   Used to prefill the answer start, e.g. gpt-oss "...<|start|>assistant<|channel|>final<|message|>" (no reasoning)
+vllm:
+  max_model_len: 4096
+  gpu_memory_utilization: 0.9
+  cpu_offload_gb: 0            # GB of weights kept in CPU RAM (models that don't fit in 16 GB VRAM; slower)
+  kv_cache_dtype: auto
+  max_num_seqs: null           # null = vLLM default
+  limit_mm_per_prompt: null    # e.g. {image: 0, video: 0}: text only, the vision encoder is not loaded
+  attention_backend: null      # null = vLLM's choice; TRITON_ATTN avoids FLASHINFER, which JIT-compiles (needs nvcc, not installed)
+  tokenizer_mode: null         # null = vLLM default (auto); e.g. mistral
+  trust_remote_code: null      # true for repos whose architecture vLLM does not ship
+  enforce_eager: false
+  flashinfer_sampler: false
+  seed: 0
+ollama:
+  parallel: 1                  # requests in flight; the server needs OLLAMA_NUM_PARALLEL >= this
+  num_ctx: null                # context length (null = server default)
+  seed: 0
+batch_size: 50         # steps per predict call; results are saved to disk after every batch
+skip_header: true      # skip steps with is_header=True (the answer header before </think>)
 categories:
   - construction
   - definition

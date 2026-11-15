@@ -1,0 +1,10 @@
+# Split every solution into steps with src.steps.split_solution_into_parts (lossless: the steps of a solution
+# concatenate back to its text). Splits the solutions of data.question_ids (null = all solutions).
+base: configs/data.yaml
+task: data.split_steps
+splitter:
+  min_length: 20     # a sentence shorter than this is not cut off on its own
+  max_len: 500       # blocks longer than this are also cut at their bullet lines
+  lead_in_max: 100   # max length of a lead-in ("we get:") kept with the display math / text after it
+output:
+  steps: null        # e.g. data/processed/steps_v2.csv

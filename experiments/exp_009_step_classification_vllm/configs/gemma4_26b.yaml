@@ -1,0 +1,15 @@
+# Gemma 4 26B-A4B via Ollama (Q4 GGUF): in vLLM it does not fit in 16 GB VRAM, and CPU offload got the engine
+# OOM-killed (WSL has ~7.5 GB RAM). Run with the research env's python (run.sh picks it from `backend`).
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+backend: ollama
+model:
+  name: gemma4:26b
+classifier:
+  think: false
+batch_size: 200       # saved to disk after every 200 steps (Ollama is slow: 2000 would be up to ~40 min of work)
+ollama:
+  parallel: 4
+  num_ctx: 2048
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/gemma4_26b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/gemma4_26b_solution_features.csv

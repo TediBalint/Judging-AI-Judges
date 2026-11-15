@@ -1,0 +1,15 @@
+# Qwen 3.8 27B via Ollama (Q4 GGUF): in vLLM the 4-bit weights (~17.7 GB) do not fit in 16 GB VRAM, and CPU offload
+# got the engine OOM-killed (WSL has ~7.5 GB RAM). Run with the research env's python (run.sh picks it from `backend`).
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+backend: ollama
+model:
+  name: qwen3.8:27b
+classifier:
+  think: false
+batch_size: 200       # saved to disk after every 200 steps (Ollama is slow: 2000 would be up to ~40 min of work)
+ollama:
+  parallel: 1        # 4 got llama-server OOM-killed (part of the 17 GB weights + 4 recurrent states in ~7.5 GB WSL RAM); start the server with OLLAMA_NUM_PARALLEL=1
+  num_ctx: 2048
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/qwen38_27b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/qwen38_27b_solution_features.csv

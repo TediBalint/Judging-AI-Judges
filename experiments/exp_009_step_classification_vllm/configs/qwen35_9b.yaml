@@ -1,0 +1,13 @@
+# Qwen 3.5 9B, quantized to FP8 on load (~11 GB), thinking off.
+base: experiments/exp_009_step_classification_vllm/configs/_vllm.yaml
+model:
+  id: Qwen/Qwen3.5-9B
+  quantization: fp8
+classifier:
+  chat_template_kwargs: {enable_thinking: false}
+vllm:
+  limit_mm_per_prompt: {image: 0, video: 0}
+  max_num_seqs: 64   # hybrid (Gated DeltaNet) model: one state slot per sequence, 256 (default) do not fit
+output:
+  steps: experiments/exp_009_step_classification_vllm/results/qwen35_9b_steps.csv
+  solutions: experiments/exp_009_step_classification_vllm/results/qwen35_9b_solution_features.csv

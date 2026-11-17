@@ -1,0 +1,8 @@
+# Step 2a: Atla Selene 1 Mini 8B, vLLM FP8, T = 0.01, 512 tokens, final answer hidden, answer_removal: boxed
+# (= exp_004 configs/selene_vllm.yaml) on the 3000 solutions of the 1000 questions.
+# Run with the vllm env: /home/research/miniconda3/envs/vllm/bin/python -m src.run <this file>
+base: experiments/exp_004_judges_500/configs/selene_vllm.yaml
+data:
+  question_ids: experiments/exp_012_similarity_extremes/results/inputs/question_set.csv
+output:
+  solutions: experiments/exp_012_similarity_extremes/results/selene_vllm_judge.csv

@@ -1,0 +1,9 @@
+# The n least and n most similar questions by mean pairwise embedding similarity of their solutions (src/question_sets.py).
+base: configs/data.yaml
+task: data.similarity_question_sets
+select:
+  scores: experiments/exp_003_solution_similarity/results/scores_vayagenano.csv   # voyage-4-nano, per question
+  n_per_group: 500
+  num_solutions: 3        # only questions with exactly this many solutions (null = all)
+output:
+  question_set: null

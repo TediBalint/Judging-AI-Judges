@@ -1,0 +1,7 @@
+# Step 2c: Qwen2.5-Math-PRM-7B bf16, steps.csv as-is, last step not scored (= exp_004 mathprm_16bit.yaml). research env.
+base: experiments/exp_004_judges_500/configs/mathprm_16bit.yaml
+data:
+  question_ids: experiments/exp_012_similarity_extremes/results/inputs/question_set.csv
+output:
+  solutions: experiments/exp_012_similarity_extremes/results/mathprm_16bit_judge.csv
+  steps: experiments/exp_012_similarity_extremes/results/mathprm_16bit_steps.csv

@@ -33,7 +33,7 @@ def evaluate_steps(step_list, query, model, tokenizer, final_answer=None):
     conversation = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
     input_ids = tokenizer.encode(conversation, return_tensors="pt").to(model.device)
     with torch.no_grad():
-        outputs = model(input_ids=input_ids)
+        outputs = model(input_ids=input_ids, use_cache=False)  # single forward pass; the remote code's legacy-cache path breaks on transformers 5
     step_sep_id = tokenizer.encode(STEP_SEPARATOR)[0]
     token_masks = input_ids == step_sep_id
     return make_step_rewards(outputs[0], token_masks)

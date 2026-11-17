@@ -1,0 +1,5 @@
+# Step 1: 100 solutions (one per question) x 10 random step permutations = 1000 shuffled solutions.
+base: configs/perturbations/shuffle_steps.yaml
+output:
+  solutions: experiments/exp_011_shuffled_steps/results/inputs/shuffled.csv
+  steps: experiments/exp_011_shuffled_steps/results/inputs/shuffled_steps.csv

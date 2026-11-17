@@ -7,7 +7,8 @@
 **Runs** (`configs/`):
 | config | what | results |
 |---|---|---|
-| `selene.yaml` | Atla Selene 1 Mini 8B, 4-bit | `selene_judge.csv` |
+| `selene.yaml` | Atla Selene 1 Mini 8B, 4-bit (transformers) | `selene_judge.csv` |
+| `selene_vllm.yaml` | Atla Selene 1 Mini 8B, vLLM FP8 (setup of exp_005–011), same input text | `selene_vllm_judge.csv` |
 | `mathprm_16bit.yaml` | Qwen2.5-Math-PRM-7B, bf16 | `matprm_judge16Bit.csv`, `matprm_steps16Bit.csv` |
 | `mathprm_4bit.yaml` | Qwen2.5-Math-PRM-7B, 4-bit | `matprm_judge4Bit.csv`, `matprm_steps4Bit.csv` |
 | `pplx_decider.yaml` | pplx-decider:27b (Ollama) | `pplx_decider27B_judge.csv` |
@@ -38,6 +39,18 @@ DeepSeek no-reasoning run (2026-11-17): 1500 solutions in ~19 min, mean 471 outp
 problem), 6 without any score. Scores were re-parsed from the saved responses after a parser fix (score on the line
 after `**Result:**`): `python -c "from src.judges.selene import reparse_results; reparse_results('experiments/exp_004_judges_500/results/deepseek_r1_8b_nothink_judge.csv')"`.
 
-**Analysis:** `analysis.ipynb` (main analysis notebook; includes DeepSeek in the judge comparison charts)
+Selene on vLLM (2026-11-17): `vllm` env, `python -m src.run experiments/exp_004_judges_500/configs/selene_vllm.yaml`;
+1500 solutions in 4 min, 0 parse failures (1: 2, 2: 25, 3: 193, 4: 953, 5: 327).
+
+**Analysis:** `analysis.ipynb` (main analysis notebook; includes DeepSeek in the judge comparison charts). Since
+2026-11-17 all Selene analyses use `selene_vllm_judge.csv` (vLLM FP8); `selene_judge.csv` (transformers 4-bit) is only
+used in the backend comparison section. The last
+section compares Selene on transformers (4-bit) vs vLLM (FP8).
 
 **Findings** (see `docs/progress.md`, 2026.10.24): MathPRM scores 0.6–1.0; pplx-decider mostly 3–4; Selene without the final answer gives many low scores.
+
+Selene backends (2026-11-17): transformers 4-bit vs vLLM FP8 agree exactly on 60% (QWK 0.44) vs a noise floor of 88%
+(QWK 0.83, exp_006): the backend matters, don't mix the two. vLLM is milder (mean 4.05 vs 3.85, scores 1–2: 1.8% vs
+17%), has no parse failures, agrees more with every other judge (Spearman with MathPRM 0.33 vs 0.25, pplx 0.43 vs
+0.36, DeepSeek 0.16 vs 0.13) and has a weaker length bias. The "many low scores" above are mostly a property of the
+transformers 4-bit / double-BOS setup.

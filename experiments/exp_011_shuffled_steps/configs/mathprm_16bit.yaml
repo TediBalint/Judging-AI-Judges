@@ -1,0 +1,12 @@
+# Step 2c: Qwen2.5-Math-PRM-7B bf16 (exp_004 mathprm_16bit) on the shuffled step lists.
+# drop_last_step: false -> every step of the permuted solution is scored (the last position is a random step, not the
+# conclusion). The step table keeps orig_step_index, so the exp_004 step set (all but the original last step) can be
+# recomputed in the analysis.
+base: experiments/exp_004_judges_500/configs/mathprm_16bit.yaml
+data:
+  solutions: experiments/exp_011_shuffled_steps/results/inputs/shuffled.csv
+  steps: experiments/exp_011_shuffled_steps/results/inputs/shuffled_steps.csv
+drop_last_step: false
+output:
+  solutions: experiments/exp_011_shuffled_steps/results/mathprm_16bit_shuffled.csv
+  steps: experiments/exp_011_shuffled_steps/results/mathprm_16bit_shuffled_steps.csv

@@ -1,0 +1,12 @@
+# Atla Selene 1 Mini 8B via vLLM (FP8), temperature 0.01, 512 tokens (the exp_005-exp_011 setup) on the 1500 solutions.
+# Same input text as selene.yaml (transformers 4-bit): answer_removal: boxed, final answer hidden -> the two runs differ
+# only in backend + quantization (+ single vs double BOS, see exp_006).
+# Run with the vllm env: /home/research/miniconda3/envs/vllm/bin/python -m src.run <this file>
+base: configs/judges/selene.yaml
+backend: vllm
+model:
+  quantization: fp8
+include_final_answer: false
+answer_removal: boxed
+output:
+  solutions: experiments/exp_004_judges_500/results/selene_vllm_judge.csv

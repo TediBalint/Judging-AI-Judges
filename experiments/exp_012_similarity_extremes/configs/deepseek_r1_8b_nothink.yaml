@@ -1,0 +1,7 @@
+# Step 2b: DeepSeek-R1-0528-Qwen3-8B without reasoning, vLLM FP8, Selene prompt (= exp_004 deepseek_r1_8b_nothink.yaml).
+# Run with the vllm env: /home/research/miniconda3/envs/vllm/bin/python -m src.run <this file>
+base: experiments/exp_004_judges_500/configs/deepseek_r1_8b_nothink.yaml
+data:
+  question_ids: experiments/exp_012_similarity_extremes/results/inputs/question_set.csv
+output:
+  solutions: experiments/exp_012_similarity_extremes/results/deepseek_r1_8b_nothink_judge.csv

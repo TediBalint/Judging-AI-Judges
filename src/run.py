@@ -32,6 +32,8 @@ TASKS = {
     "data.remove_steps": "src.step_removal",
     "data.mix_solutions": "src.mixed_solutions",
     "data.split_steps": "src.steps",
+    "data.shuffle_steps": "src.step_shuffle",
+    "data.similarity_question_sets": "src.question_sets",
 }
 
 

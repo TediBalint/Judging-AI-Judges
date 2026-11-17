@@ -43,9 +43,47 @@ def load_hf_model(model_cfg, auto_class="AutoModelForCausalLM"):
     if model_cfg.get("dtype"):
         kwargs["torch_dtype"] = torch_dtype(model_cfg["dtype"])
 
+    if trust:
+        # transformers 5 no longer gives every config a default pad_token_id; older remote code (Qwen2.5-Math-PRM's
+        # Qwen2RM) reads config.pad_token_id directly. None reproduces the transformers 4 default.
+        from transformers import AutoConfig
+
+        config = AutoConfig.from_pretrained(model_cfg["id"], trust_remote_code=True)
+        if "pad_token_id" not in config.to_dict():
+            config.pad_token_id = None
+        kwargs["config"] = config
+
     tokenizer = AutoTokenizer.from_pretrained(model_cfg["id"], trust_remote_code=trust)
     model = model_cls.from_pretrained(model_cfg["id"], **kwargs).eval()
+    if trust:
+        fixed = fix_uninitialized_rotary(model)
+        if fixed:
+            print(f"Re-initialized {fixed} rotary embedding(s) left empty by meta-device loading")
     return model, tokenizer
+
+
+def fix_uninitialized_rotary(model):
+    """Recompute old-style remote-code rotary embeddings (attributes dim/base, non-persistent inv_freq + cos/sin
+    cache buffers, e.g. Qwen2.5-Math-PRM's Qwen2RotaryEmbedding). transformers 5 builds the model on the meta device,
+    so these buffers (computed in __init__, not stored in the checkpoint) come out as zeros (or uninitialized memory in
+    CPU-offloaded layers) -> no position information and broken scores. Recomputed exactly as the original __init__ does (on CPU, float32), then moved back."""
+    import torch
+
+    fixed = 0
+    for module in model.modules():
+        inv = getattr(module, "inv_freq", None)
+        if not (isinstance(inv, torch.Tensor) and hasattr(module, "dim") and hasattr(module, "base")):
+            continue
+        expected = 1.0 / (module.base ** (torch.arange(0, module.dim, 2, dtype=torch.int64).float() / module.dim))
+        if inv.is_meta or inv.shape != expected.shape or not torch.equal(inv.detach().float().cpu(), expected):
+            device = inv.device if not inv.is_meta else "cpu"
+            module.inv_freq = expected
+            if hasattr(module, "_set_cos_sin_cache"):
+                module._set_cos_sin_cache(seq_len=module.max_position_embeddings, device="cpu", dtype=torch.get_default_dtype())
+                module.cos_cached, module.sin_cached = module.cos_cached.to(device), module.sin_cached.to(device)
+            module.inv_freq = module.inv_freq.to(device)
+            fixed += 1
+    return fixed
 
 
 TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "chat_template.jinja")

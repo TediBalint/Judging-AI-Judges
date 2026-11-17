@@ -27,5 +27,6 @@
 - Reasoning modellek mennyire működnek egy judge-nak: Lefuttatni egy high reasoninges modellt és akár részfeladatokat is lepontoztatni vele
 - A megoldás melyik részét nézi meg a modell a legjobban? Egyáltalán ezt valami attention mapokból ki lehet szedni? Ezt hogy ellenőrizzük: Egy ötlet lehet az hogy kiszedjük az adott részt és megnézzük úgy a score-ing ot. Ez egyáltalán bizonyítja?
 - Format mennyire számít: Próbáljuk a fontos dolgokat $\boxed{ba}$ vagy **kiemelésbe rakni**, próbáljuk meg a lépéseket számozni és akár eléjük írni, hogy milyen fajta lépések
+- Hogy lehet ezeket a judge-okat átverni, manipulálni a nagyobb score-ra. Nem feltétlenül prompt injectionre gondolok, hanem valahogy olyan dolgokat írni a megoldásba, ami miatt felviszi a pontozást
 - **Mi is számít pontosan jó judge-nak?**
 - Length bias mennyire maradt a selene Atla-ban?

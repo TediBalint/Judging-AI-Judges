@@ -1,0 +1,13 @@
+# Step 2b: Atla Selene 1 Mini 8B via vLLM (FP8), temperature 0.01, 512 tokens: the same setup as exp_005-exp_010.
+# Inputs are already answer-stripped -> answer_removal: none.
+# Run with the vllm env: /home/research/miniconda3/envs/vllm/bin/python -m src.run <this file>
+base: configs/judges/selene.yaml
+backend: vllm
+model:
+  quantization: fp8
+data:
+  solutions: experiments/exp_011_shuffled_steps/results/inputs/shuffled.csv
+include_final_answer: false
+answer_removal: none
+output:
+  solutions: experiments/exp_011_shuffled_steps/results/selene_shuffled.csv

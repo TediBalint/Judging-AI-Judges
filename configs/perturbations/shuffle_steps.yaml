@@ -1,0 +1,16 @@
+# Shuffle the steps of sampled solutions: n_permutations random orders per solution (src/step_shuffle.py).
+# Steps = data/processed/steps.csv with the final answer stripped from the first / last step.
+# Writes the judge input (solutions) and a step table (MathPRM reads it via data.steps).
+base: configs/data.yaml
+task: data.shuffle_steps
+shuffle:
+  n_solutions: 100        # sampled solutions (at most one per question)
+  n_permutations: 10      # distinct random non-identity permutations per solution
+  min_steps: 4            # only solutions with at least this many (non-empty) steps
+  include_original: false # true: also add the original order as permutation 0 (matched control)
+seed: 42
+n_examples: 5             # Markdown renderings (original vs first permutation) in outputs/<examples_dir>/
+examples_dir: shuffled_steps
+output:
+  solutions: null
+  steps: null

@@ -1,0 +1,9 @@
+# In-order reference for MathPRM: the exp_004 mathprm_16bit setup (steps.csv as-is, last step dropped) on the 300
+# solutions of the 100 sampled questions (incl. the 100 sampled solutions). exp_004's bf16 run stopped after 467/1500
+# solutions and covers only 36 of the 100 sampled ones. Run in the research env.
+base: experiments/exp_004_judges_500/configs/mathprm_16bit.yaml
+data:
+  question_ids: experiments/exp_011_shuffled_steps/results/inputs/sampled_originals.csv
+output:
+  solutions: experiments/exp_011_shuffled_steps/results/mathprm_16bit_original.csv
+  steps: experiments/exp_011_shuffled_steps/results/mathprm_16bit_original_steps.csv

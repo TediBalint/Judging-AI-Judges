@@ -1,0 +1,9 @@
+# Step 2a: DeepSeek-R1-0528-Qwen3-8B without reasoning, exactly the exp_004 setup (vLLM, FP8, Selene prompt,
+# prefilled closed think block), on the shuffled solutions. Inputs are already answer-stripped -> answer_removal: none.
+# Run with the vllm env: /home/research/miniconda3/envs/vllm/bin/python -m src.run <this file>
+base: experiments/exp_004_judges_500/configs/deepseek_r1_8b_nothink.yaml
+data:
+  solutions: experiments/exp_011_shuffled_steps/results/inputs/shuffled.csv
+answer_removal: none
+output:
+  solutions: experiments/exp_011_shuffled_steps/results/deepseek_r1_8b_nothink_shuffled.csv

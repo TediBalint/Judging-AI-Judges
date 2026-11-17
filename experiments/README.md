@@ -23,6 +23,9 @@ exp_NNN_short_name/
 | [exp_008](exp_008_step_removal/) | Selene bias test: remove 1–5 whole steps (nested), track removed step categories; baseline from exp_007 | `results/selene_removed_k*.csv`, `results/inputs/removed_k*_steps.csv` |
 | [exp_009](exp_009_step_classification_vllm/) | Step classification with 11 LLMs (8 on vLLM, 3 big ones on Ollama), new lossless splitter | `results/<model>_steps.csv`, `results/<model>_solution_features.csv` |
 | [exp_010](exp_010_mixed_solutions/) | Selene on mixed solutions: steps sampled from a question's 3 solutions, kept in order, 0.5× / 0.8× / 1.0× / 1.5× the mean length (+ 1.0× without the solutions' final steps); baseline from exp_007 | `results/selene_mixed_f*.csv`, `results/inputs/mixed_f*.csv` |
+| [exp_011](exp_011_shuffled_steps/) | Shuffled steps: 100 solutions × 10 random step permutations, judged by DeepSeek-R1-8B (no reasoning), Selene, MathPRM bf16; original order from exp_004 | `results/*_shuffled.csv`, `results/inputs/shuffled.csv` |
+| [exp_012](exp_012_similarity_extremes/) | 500 least vs 500 most similar questions (voyage-nano, exp_003): does solution similarity drive within-question score agreement? Selene + DeepSeek (vLLM FP8), MathPRM bf16 | `results/*_judge.csv`, `results/inputs/question_set.csv` |
+| [exp_013](exp_013_score_predict/) | Score prediction: question + solution → judge score (Selene by default; DeepSeek, MathPRM, pplx selectable), data from exp_004 + exp_012 | `analysis.ipynb` |
 
 ## Adding a new experiment
 

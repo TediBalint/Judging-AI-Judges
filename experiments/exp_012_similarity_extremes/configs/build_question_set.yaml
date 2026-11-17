@@ -1,0 +1,4 @@
+# Step 1: 500 least + 500 most similar questions by voyage-4-nano solution similarity (exp_003).
+base: configs/question_sets/similarity_extremes.yaml
+output:
+  question_set: experiments/exp_012_similarity_extremes/results/inputs/question_set.csv

@@ -7,7 +7,8 @@ model:
   name: qwen3.8:27b    # ollama model name
   id: null             # vllm: HuggingFace repo id
   quantization: null   # vllm: null (checkpoint's own) | fp8 (quantize on load)
-  download_ignore: []  # vllm: repo files not to download (glob patterns)
+  download_ignore: []
+  tokenizer_class: null  # vllm: override the repo's tokenizer class (PreTrainedTokenizerFast for DeepSeek-R1-0528-Qwen3-8B)  # vllm: repo files not to download (glob patterns)
 classifier:
   multi_label: true    # true: comma-separated labels per step; false: exactly one label
   think: false         # ollama only

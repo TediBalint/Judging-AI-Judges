@@ -46,3 +46,32 @@ def load_hf_model(model_cfg, auto_class="AutoModelForCausalLM"):
     tokenizer = AutoTokenizer.from_pretrained(model_cfg["id"], trust_remote_code=trust)
     model = model_cls.from_pretrained(model_cfg["id"], **kwargs).eval()
     return model, tokenizer
+
+
+TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "chat_template.jinja")
+
+
+def patched_tokenizer_dir(repo_id, tokenizer_class):
+    """Local copy of a repo's tokenizer files with `tokenizer_class` replaced; returns the directory (pass it to vLLM
+    as `tokenizer=`). Needed for DeepSeek-R1-0528-Qwen3-8B: its config says LlamaTokenizerFast, which transformers 5
+    turns into a Metaspace tokenizer that drops every space and newline ("Theresponseisgood"); the byte-level BPE in
+    tokenizer.json is only used as-is by PreTrainedTokenizerFast."""
+    import json
+    import shutil
+    from pathlib import Path
+
+    from huggingface_hub import hf_hub_download
+    from huggingface_hub.utils import EntryNotFoundError
+
+    target = Path.home() / ".cache" / "judging_ai_judges" / "tokenizers" / f"{repo_id.replace('/', '--')}--{tokenizer_class}"
+    target.mkdir(parents=True, exist_ok=True)
+    for name in TOKENIZER_FILES:
+        try:
+            shutil.copy(hf_hub_download(repo_id, name), target / name)
+        except EntryNotFoundError:
+            continue
+    config_path = target / "tokenizer_config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["tokenizer_class"] = tokenizer_class
+    config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
+    return str(target)

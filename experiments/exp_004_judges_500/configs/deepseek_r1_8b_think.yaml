@@ -1,0 +1,19 @@
+# DeepSeek-R1-0528-Qwen3-8B (vLLM, FP8 on load) as a 1-5 rubric judge with the Selene prompt, WITH reasoning:
+# it thinks first (<think> ... </think>), the score is parsed from the text after </think>.
+# Prompts: ~1000 tokens (max 1825) -> 16384 context leaves ~14300 tokens for reasoning + answer.
+base: configs/judges/selene.yaml
+backend: vllm
+model:
+  id: deepseek-ai/DeepSeek-R1-0528-Qwen3-8B
+  quantization: fp8
+  tokenizer_class: PreTrainedTokenizerFast  # the repo's LlamaTokenizerFast drops all spaces/newlines in transformers 5
+vllm:
+  max_model_len: 16384
+  gpu_memory_utilization: 0.9   # Windows keeps ~1.3 GiB of the 16 GB
+generation:
+  temperature: 0.6               # DeepSeek's recommended sampling (greedy decoding tends to loop)
+  top_p: 0.95
+  max_new_tokens: 14336          # 6144 cut off 3/5 in the smoke test (finished ones needed ~4900-5300)
+  answer_marker: "</think>"
+output:
+  solutions: experiments/exp_004_judges_500/results/deepseek_r1_8b_think_judge.csv

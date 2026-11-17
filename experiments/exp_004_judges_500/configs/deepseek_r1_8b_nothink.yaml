@@ -1,0 +1,20 @@
+# DeepSeek-R1-0528-Qwen3-8B (vLLM, FP8 on load) as a 1-5 rubric judge with the Selene prompt, WITHOUT reasoning:
+# the answer is prefilled with a one-line closed think block and "**Reasoning:**", so the model writes the
+# feedback + score directly (an empty think block alone does not stop R1 from reasoning, see exp_009).
+base: configs/judges/selene.yaml
+backend: vllm
+model:
+  id: deepseek-ai/DeepSeek-R1-0528-Qwen3-8B
+  quantization: fp8
+  tokenizer_class: PreTrainedTokenizerFast  # the repo's LlamaTokenizerFast drops all spaces/newlines in transformers 5
+vllm:
+  max_model_len: 6144           # longest prompt 1825 + 4096 new tokens
+  gpu_memory_utilization: 0.9
+generation:
+  temperature: 0.6
+  top_p: 0.95
+  max_new_tokens: 4096           # 1024 cut off 1/5 in the smoke test; longest seen ~1100 -> generous headroom
+  prefill: "<think>\nI will write my feedback and the score in the required format.\n</think>\n\n**Reasoning:**"
+  answer_marker: "</think>"
+output:
+  solutions: experiments/exp_004_judges_500/results/deepseek_r1_8b_nothink_judge.csv

@@ -1,8 +1,10 @@
 """Atla Selene (or any chat LLM) as a 1-5 rubric judge over whole solutions."""
 
+import re
+
 from src.data import load_solutions, remove_boxed_answer, strip_final_answer
 from src.prompts import SELENE_FINAL_ANSWER_SECTION, SELENE_NO_FINAL_ANSWER_SECTION, SELENE_PROMPT, SELENE_RUBRIC
-from src.utils import ensure_parent
+from src.utils import ensure_parent, fix_byte_level
 
 ANSWER_REMOVAL = {"boxed": remove_boxed_answer, "full": strip_final_answer, "none": lambda text: text}
 
@@ -38,22 +40,51 @@ def generate(prompt, model, tokenizer, temperature=0.01, max_new_tokens=512, dev
         return None
 
 
+_RESULT = re.compile(r"\*\*Result:?\*\*:?\s*\[?\s*([1-5])\b")                 # "**Result:** 4", "**Result:**\n4", "[4]", "4/5"
+_SCORE_FALLBACK = re.compile(r"\b(?:Score|Result)\s*:\s*\**\s*\[?\s*([1-5])\b")  # "Score: 5" (not rubric lines "Score 1: ...")
+_REASONING = re.compile(r"\*\*Reasoning:\*\*(.*?)(?=\*\*Result|\Z)", re.DOTALL)
+
+
 def parse_response(response):
-    try:
-        lines = [line.strip() for line in response.splitlines() if line.strip()]
-        critique = None
-        score = None
-        for line in lines:
-            if line.startswith("**Reasoning:**"):
-                critique = line.replace("**Reasoning:**", "").strip()
-            elif line.startswith("**Result:**"):
-                score = int(line.replace("**Result:**", "").strip())
-        if critique and "<userStyle>" in critique:
-            critique = critique.split("<userStyle>", 1)[0].strip()
-        return critique, score
-    except (TypeError, ValueError) as error:
-        print(f"Error parsing Selene response: {error}")
+    """(critique, score) from a "**Reasoning:** ... **Result:** N" answer. The score is the last "**Result:** N"
+    anywhere in the text (also on the next line), else the last "Score: N"; the critique is the text between
+    "**Reasoning:**" and "**Result:**". (Until 2026-11-17 both were read line by line: the score only when it was on
+    the same line as "**Result:**", the critique only from the first line.)"""
+    if not response:
         return None, None
+    results = _RESULT.findall(response) or _SCORE_FALLBACK.findall(response)
+    score = int(results[-1]) if results else None
+    found = _REASONING.search(response)
+    critique = found.group(1).strip() if found else None
+    if critique and "<userStyle>" in critique:
+        critique = critique.split("<userStyle>", 1)[0].strip()
+    return critique, score
+
+
+def reparse_results(path):
+    """Re-score a vLLM judge result CSV from its saved `responses` column with the current parse_response
+    (score / critique columns are overwritten; nothing is re-generated). generation.prefill / answer_marker are
+    taken from the run's `<name>.config.yaml` next to the CSV."""
+    import ast
+    from pathlib import Path
+
+    import pandas as pd
+    import yaml
+
+    path = Path(path)
+    gen = (yaml.safe_load(path.with_suffix(".config.yaml").read_text(encoding="utf-8")) or {}).get("generation", {})
+    df = pd.read_csv(path)
+    df["critique"] = df["critique"].astype(object)  # lists go in; pandas 3 reads these columns as strict strings
+    df["score"] = df["score"].astype(object)
+    for index, raw in df["responses"].items():
+        if not isinstance(raw, str):
+            continue
+        texts = [answer_text(r, gen.get("prefill"), gen.get("answer_marker")) for r in ast.literal_eval(raw)]
+        parsed = [parse_response(text) for text in texts]
+        df.at[index, "critique"] = [c for c, _ in parsed if c is not None]
+        df.at[index, "score"] = [s for _, s in parsed if s is not None]
+    df.to_csv(path, index=False)
+    return df
 
 
 def _init_output(solutions_df):
@@ -62,6 +93,17 @@ def _init_output(solutions_df):
         if column not in output_df.columns:
             output_df[column] = None
     return output_df
+
+
+def answer_text(text, prefill=None, answer_marker=None):
+    """The part of a completion to parse: `prefill` + completion, cut after the last `answer_marker` (e.g. "</think>"
+    for reasoning models; None if the marker never appears = reasoning did not finish)."""
+    text = (prefill or "") + fix_byte_level(text)
+    if answer_marker:
+        if answer_marker not in text:
+            return None
+        text = text.rsplit(answer_marker, 1)[1]
+    return text
 
 
 def _store(output_df, index, prompt, responses):
@@ -107,8 +149,13 @@ def load_vllm(model_cfg, vllm_cfg):
     quantization = model_cfg.get("quantization")
     if quantization in ("4bit", "8bit"):
         raise ValueError(f"quantization={quantization!r} is bitsandbytes, which vLLM >= 0.33 no longer supports. Use fp8 (or an AWQ/GPTQ checkpoint).")
+    tokenizer = None
+    if model_cfg.get("tokenizer_class"):
+        from src.models import patched_tokenizer_dir
+        tokenizer = patched_tokenizer_dir(model_cfg["id"], model_cfg["tokenizer_class"])
     return LLM(
         model=model_cfg["id"],
+        tokenizer=tokenizer,
         quantization=VLLM_QUANTIZATION.get(quantization, quantization),
         dtype=model_cfg.get("dtype", "auto"),
         max_model_len=int(vllm_cfg.get("max_model_len", 4096)),
@@ -119,16 +166,23 @@ def load_vllm(model_cfg, vllm_cfg):
     )
 
 
-def judge_df_vllm(solutions_df, llm, save_path, judge_runs=1, temperature=0.01, max_new_tokens=512, include_final_answer=True, answer_removal="boxed", batch_size=256, seed=0, max_model_len=4096):
+def judge_df_vllm(solutions_df, llm, save_path, judge_runs=1, temperature=0.01, max_new_tokens=512, include_final_answer=True, answer_removal="boxed", batch_size=256, seed=0, max_model_len=4096, top_p=1.0, prefill=None, answer_marker=None):
     """vLLM backend: prompts are sent in batches of `batch_size` (vLLM batches them on the GPU),
-    saved after every batch. Prompts that don't fit into max_model_len are skipped (empty score list)."""
+    saved after every batch. Prompts that don't fit into max_model_len are skipped (empty score list).
+
+    prefill: text the assistant answer starts with (e.g. a short closed think block, so a reasoning model skips its
+    reasoning); the prompt is then passed as token ids. answer_marker: only the text after its last occurrence is
+    parsed (e.g. "</think>"). Per solution, `output_tokens` and `finish_reasons` ("length" = cut off) are stored."""
     from vllm import SamplingParams
 
     output_df = _init_output(solutions_df)
     output_df["prompt_tokens"] = None
+    output_df["output_tokens"] = None
+    output_df["finish_reasons"] = None
+    output_df["responses"] = None   # full completions (incl. reasoning), for inspecting parse failures
     tokenizer = llm.get_tokenizer()
     max_prompt_tokens = max_model_len - max_new_tokens
-    params = SamplingParams(temperature=temperature, max_tokens=max_new_tokens, n=int(judge_runs), seed=seed)
+    params = SamplingParams(temperature=temperature, top_p=top_p, max_tokens=max_new_tokens, n=int(judge_runs), seed=seed)
 
     jobs = []
     for index, row in output_df.iterrows():
@@ -136,21 +190,28 @@ def judge_df_vllm(solutions_df, llm, save_path, judge_runs=1, temperature=0.01, 
         prompt = make_prompt(row["question"], row["solution_text"], final_answer, include_final_answer, answer_removal)
         messages = [{"role": "user", "content": prompt}]
         text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        n_tokens = len(tokenizer(text, add_special_tokens=False).input_ids)
+        ids = tokenizer(text + (prefill or ""), add_special_tokens=False).input_ids
+        n_tokens = len(ids)
         output_df.at[index, "prompt_tokens"] = n_tokens
         if n_tokens > max_prompt_tokens:
             print(f"Skipping row {index}: prompt has {n_tokens} tokens > {max_prompt_tokens} (raise vllm.max_model_len)")
             _store(output_df, index, prompt, [])
             continue
-        jobs.append((index, prompt, messages))
+        jobs.append((index, prompt, messages, ids))
 
     for start in range(0, len(jobs), batch_size):
         batch = jobs[start : start + batch_size]
-        outputs = llm.chat([messages for _, _, messages in batch], params, use_tqdm=True)
-        for (index, prompt, _), output in zip(batch, outputs):
-            _store(output_df, index, prompt, [completion.text for completion in output.outputs])
+        if prefill:  # chat templates drop/alter a prefilled assistant turn, so the prompt goes in as token ids
+            outputs = llm.generate([{"prompt_token_ids": ids} for *_, ids in batch], params, use_tqdm=True)
+        else:
+            outputs = llm.chat([messages for _, _, messages, _ in batch], params, use_tqdm=True)
+        for (index, prompt, _, _), output in zip(batch, outputs):
+            _store(output_df, index, prompt, [answer_text(c.text, prefill, answer_marker) for c in output.outputs])
+            output_df.at[index, "output_tokens"] = [len(c.token_ids) for c in output.outputs]
+            output_df.at[index, "finish_reasons"] = [c.finish_reason for c in output.outputs]
+            output_df.at[index, "responses"] = [fix_byte_level(c.text) for c in output.outputs]
         output_df.to_csv(save_path, index=False)
-        print(f"Saved {min(start + batch_size, len(jobs))}/{len(jobs)}")
+        print(f"Saved {min(start + batch_size, len(jobs))}/{len(jobs)}", flush=True)
     output_df.to_csv(save_path, index=False)
     return output_df
 
@@ -191,8 +252,14 @@ def run(cfg):
         vllm_cfg = cfg.get("vllm", {})
         llm = load_vllm(cfg["model"], vllm_cfg)
         t1 = perf_counter()
-        output_df = judge_df_vllm(solutions_df, llm, batch_size=int(vllm_cfg.get("batch_size", 256)), seed=int(vllm_cfg.get("seed", 0)), max_model_len=int(vllm_cfg.get("max_model_len", 4096)), **common)
+        output_df = judge_df_vllm(solutions_df, llm, batch_size=int(vllm_cfg.get("batch_size", 256)), seed=int(vllm_cfg.get("seed", 0)), max_model_len=int(vllm_cfg.get("max_model_len", 4096)),
+                                  top_p=float(gen.get("top_p", 1.0)), prefill=gen.get("prefill"), answer_marker=gen.get("answer_marker"), **common)
         stats["vllm"] = vllm_cfg
+        tokens = [t for ts in output_df["output_tokens"].dropna() for t in ts]
+        reasons = [r for rs in output_df["finish_reasons"].dropna() for r in rs]
+        stats["mean_output_tokens"] = round(sum(tokens) / max(len(tokens), 1), 1)
+        stats["max_output_tokens"] = max(tokens, default=0)
+        stats["cut_off_at_max_new_tokens"] = reasons.count("length")
     else:
         raise ValueError(f"Unknown backend {backend!r} (use hf or vllm)")
     t2 = perf_counter()

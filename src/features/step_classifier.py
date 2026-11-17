@@ -17,7 +17,7 @@ import pandas as pd
 
 from src.data import load_question_ids, read_csv
 from src.prompts import STEP_MULTI_LABEL_PROMPT, STEP_SINGLE_LABEL_PROMPT
-from src.utils import ensure_parent
+from src.utils import ensure_parent, fix_byte_level
 
 
 def make_single_prompt(step_text, categories):
@@ -51,36 +51,6 @@ def extract_answer(text, answer_marker=None):
     text = re.sub(r"<think>.*?</think>", " ", text, flags=re.DOTALL)
     text = re.sub(r"<\|[^|>]*\|>", " ", text)
     return text.strip()
-
-
-def _byte_level_table():
-    """Inverse of GPT-2's bytes_to_unicode: the printable character used for each byte in byte-level BPE vocabularies."""
-    bs = list(range(ord("!"), ord("~") + 1)) + list(range(ord("¡"), ord("¬") + 1)) + list(range(ord("®"), ord("ÿ") + 1))
-    cs = bs[:]
-    n = 0
-    for b in range(256):
-        if b not in bs:
-            bs.append(b)
-            cs.append(256 + n)
-            n += 1
-    return {chr(c): b for b, c in zip(bs, cs)}
-
-
-_BYTE_DECODER = _byte_level_table()
-
-
-def fix_byte_level(text):
-    """Undo raw byte-level BPE symbols ("Ġword", "Ċ") that some tokenizer/transformers combinations return from
-    decode (seen with DeepSeek-R1-0528-Qwen3-8B under transformers 5). Text without such symbols is unchanged."""
-    if "Ġ" not in text and "Ċ" not in text:
-        return text
-    out = bytearray()
-    for ch in text:
-        if ch in _BYTE_DECODER:
-            out.append(_BYTE_DECODER[ch])
-        else:
-            out.extend(ch.encode("utf-8"))
-    return out.decode("utf-8", errors="replace")
 
 
 def _result(answer, categories, multi, output_tokens=None):
@@ -157,8 +127,13 @@ class VllmClassifier:
             from huggingface_hub import snapshot_download
             model = snapshot_download(model_cfg["id"], ignore_patterns=list(model_cfg["download_ignore"]))
 
+        tokenizer = None
+        if model_cfg.get("tokenizer_class"):  # e.g. DeepSeek-R1-0528-Qwen3-8B, see src.models.patched_tokenizer_dir
+            from src.models import patched_tokenizer_dir
+            tokenizer = patched_tokenizer_dir(model_cfg["id"], model_cfg["tokenizer_class"])
         kwargs = dict(
             model=model,
+            tokenizer=tokenizer,
             quantization=model_cfg.get("quantization"),
             dtype=model_cfg.get("dtype", "auto"),
             max_model_len=int(vcfg.get("max_model_len", 4096)),

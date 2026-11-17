@@ -4,7 +4,8 @@ task: judge.selene
 backend: hf            # hf (transformers, one solution at a time) | vllm (batched; needs the `vllm` conda env)
 model:
   id: AtlaAI/Selene-1-Mini-Llama-3.1-8B
-  quantization: 4bit   # hf: none | 4bit | 8bit (bitsandbytes)   vllm: none | fp8 | awq ... (no bitsandbytes in vLLM >= 0.33)
+  quantization: 4bit
+  tokenizer_class: null  # vllm: override the repo's tokenizer class (PreTrainedTokenizerFast for DeepSeek-R1-0528-Qwen3-8B)   # hf: none | 4bit | 8bit (bitsandbytes)   vllm: none | fp8 | awq ... (no bitsandbytes in vLLM >= 0.33)
 device: auto           # hf only: auto | cuda | cpu
 hf:
   double_bos: true     # true = original behaviour (prompt starts with two <|begin_of_text|>); false = single BOS like vLLM
@@ -19,6 +20,9 @@ vllm:
 generation:
   temperature: 0.01
   max_new_tokens: 512
+  top_p: 1.0           # vllm only
+  prefill: null        # vllm only: start of the assistant answer (e.g. a closed think block -> reasoning models skip reasoning)
+  answer_marker: null  # vllm only: parse only the text after the last occurrence (e.g. "</think>" for reasoning models)
 judge_runs: 1                 # repeated samples per solution (scores stored as a list)
 include_final_answer: false   # false: answer stripped (see answer_removal), reference answer not shown
 answer_removal: boxed         # boxed: first+last \boxed{} | full: also the **Final Answer**...</think> header | none: input already stripped

@@ -212,4 +212,6 @@
 - Meg kéne próbálni mi lesz ha a 3 megoldást konkrétan csak így a sorrendet tartva összemergeljük (vagy csak simán hosszabb választ csinálunk, mint az alap)
 - Utolsó Lépés nélkül valamiért több pontot ér el? Valószínűleg azért, mert az utolsó lépés amúgy is ki lett vágva? **Erre figyelni majd**
 - Meg lehetne próbálni Hogy a választ benne hagyjuk a végén
-- Ötlet: Answer quality Score / Length**k ahol k valami hatvány
+- Ötlet: Answer quality Score / Length**k ahol k valami hatványt
+# 2026.11.29
+- Fő kérdéseket ki kéne találni
